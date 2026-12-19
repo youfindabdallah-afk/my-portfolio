@@ -3,21 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abdallah Khafagah — 3D Portfolio | Egypt</title>
+    <title>Abdallah Khafagah — Egypt 3D Reel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Courier+Prime:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --paper: #efe9dc;
-            --paper-dark: #e2d8c5;
+            --paper-dark: #e1d6c2;
             --ink: #171614;
             --ink-muted: #524d45;
             --rule: #2d2924;
             --amber: #c95b14;
             --nile: #1d5b79;
             --gold: #b68928;
-            --font-display: 'Space Grotesk', 'Cairo', sans-serif;
+            --papyrus: #cbb88d;
+            --font-display: 'Space Grotesk', sans-serif;
             --font-slate: 'Courier Prime', monospace;
         }
 
@@ -38,22 +39,22 @@
             background-size: 26px 26px, 130px 130px, 130px 130px;
         }
 
-        body.stickers-off .egypt-prop,
-        body.stickers-off .tape-strip { display: none; }
+        body.props-off .pharaoh-prop,
+        body.props-off .tape-strip,
+        body.props-off .frieze-band { display: none; }
 
         .mono { font-family: var(--font-slate); }
         .hidden { display: none !important; }
 
-        /* Egyptian folk shake on click */
-        @keyframes folkShake {
+        @keyframes pharaohShake {
             0% { transform: translate(0, 0) rotate(0deg); }
-            18% { transform: translate(-5px, -2px) rotate(-4deg); }
-            36% { transform: translate(5px, 2px) rotate(4deg); }
+            18% { transform: translate(-6px, -2px) rotate(-4.5deg); }
+            36% { transform: translate(6px, 2px) rotate(4.5deg); }
             54% { transform: translate(-4px, 1px) rotate(-3deg); }
             72% { transform: translate(4px, -1px) rotate(3deg); }
             100% { transform: translate(0, 0) rotate(0deg); }
         }
-        .shake-now { animation: folkShake 0.34s steps(4, end); }
+        .shake-now { animation: pharaohShake 0.36s steps(4, end); }
 
         @keyframes pressTurnIn {
             from { opacity: 0; transform: translateY(12px); }
@@ -72,7 +73,6 @@
             }
         }
 
-        /* Top ruler */
         #ruler-bar {
             position: fixed;
             top: 0;
@@ -83,7 +83,7 @@
             z-index: 90;
         }
 
-        /* Press / Newspaper Ticker */
+        /* Press Ticker */
         .press-ticker {
             border-bottom: 2px solid var(--ink);
             background: var(--ink);
@@ -91,17 +91,25 @@
             overflow: hidden;
             white-space: nowrap;
             font-family: var(--font-slate);
-            font-size: 0.85rem;
-            letter-spacing: 0.04em;
+            font-size: 0.88rem;
+            letter-spacing: 0.05em;
         }
         .press-ticker:hover .press-track { animation-play-state: paused; }
         .press-track {
             display: inline-flex;
-            gap: 2.5rem;
-            padding: 0.45rem 0;
-            animation: tickerScroll 26s linear infinite;
+            gap: 2.2rem;
+            padding: 0.48rem 0;
+            animation: tickerScroll 28s linear infinite;
         }
-        .press-item { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+        /* Pharaoh / Baladi Frieze */
+        .frieze-band {
+            height: 22px;
+            border-top: 1.5px solid var(--ink);
+            border-bottom: 1.5px solid var(--ink);
+            margin: 1.5rem 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Crect width='120' height='22' fill='%23e1d6c2'/%3E%3Cpolygon points='15,3 27,19 3,19' fill='none' stroke='%23c95b14' stroke-width='1.8'/%3E%3Cpath d='M38 11 Q46 4 54 11 Q46 18 38 11 Z' fill='none' stroke='%231d5b79' stroke-width='1.8'/%3E%3Ccircle cx='46' cy='11' r='2' fill='%23171614'/%3E%3Cpath d='M72 5 A4 4 0 1 1 72 11 L72 19 M67 14 L77 14' fill='none' stroke='%23b68928' stroke-width='1.8'/%3E%3Cpath d='M96 6 L104 6 M96 10 L104 10 M96 14 L104 14 M100 4 L100 19' stroke='%23171614' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x center / 120px 22px;
+        }
 
         /* Header */
         header {
@@ -113,7 +121,7 @@
             backdrop-filter: blur(6px);
         }
         .nav-wrap {
-            max-width: 1280px;
+            max-width: 1300px;
             margin: 0 auto;
             padding: 0.85rem 1.25rem;
             display: flex;
@@ -130,16 +138,16 @@
             color: var(--ink);
         }
         .brand-box {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
             border: 2px solid var(--ink);
             background: var(--ink);
-            color: var(--paper);
+            color: var(--gold);
             display: grid;
             place-items: center;
             font-family: var(--font-slate);
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 1.05rem;
         }
         nav ul {
             list-style: none;
@@ -156,7 +164,7 @@
             padding: 0.5rem 0.85rem;
             text-decoration: none;
             color: var(--ink);
-            font-size: 1rem;
+            font-size: 1.02rem;
             font-weight: 700;
             border: 1.5px solid transparent;
         }
@@ -175,56 +183,47 @@
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            padding: 0.62rem 1.05rem;
+            padding: 0.65rem 1.1rem;
             border: 2px solid var(--ink);
             background: var(--paper);
             color: var(--ink);
             font-family: var(--font-slate);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
         }
         .btn:hover { background: var(--ink); color: var(--paper); }
-        .btn:active { animation: folkShake 0.25s steps(3, end); }
+        .btn:active { animation: pharaohShake 0.25s steps(3, end); }
         .btn-primary { background: var(--amber); color: #fff; border-color: var(--ink); }
         .btn-primary:hover { background: var(--ink); color: #fff; }
 
-        /* Egyptian folk interactive props */
-        .egypt-prop {
+        /* Interactive Egyptian Props */
+        .pharaoh-prop {
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            padding: 0.35rem 0.7rem;
+            padding: 0.38rem 0.72rem;
             border: 2px solid var(--ink);
             background: var(--paper-dark);
             color: var(--ink);
             font-family: var(--font-slate);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
             user-select: none;
         }
-        .egypt-prop svg { width: 22px; height: 22px; flex-shrink: 0; }
-        .egypt-strip {
+        .pharaoh-prop svg { width: 22px; height: 22px; flex-shrink: 0; }
+        .prop-cluster {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 0.65rem;
-            padding: 0.7rem 1rem;
-            margin: 1.5rem 0;
-            border: 2px dashed var(--rule);
-            background: rgba(226, 216, 197, 0.55);
-        }
-
-        /* Torn divider */
-        .torn-rule {
-            height: 16px;
-            width: 100%;
-            margin: 2.2rem 0;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8 L20 3 L42 12 L68 4 L95 13 L122 2 L152 11 L180 5 L210 14 L242 3 L274 12 L305 4 L338 13 L368 4 L400 9 L400 16 L0 16 Z' fill='%232d2924'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-            opacity: 0.75;
+            padding: 0.75rem 1rem;
+            margin: 1.35rem 0;
+            border: 2px solid var(--ink);
+            background: rgba(225, 214, 194, 0.65);
         }
 
         .pencil-ring {
@@ -246,19 +245,19 @@
             position: absolute;
             top: -10px;
             left: 50%;
-            width: 74px;
+            width: 76px;
             height: 20px;
             transform: translateX(-50%) rotate(-2deg);
-            background: rgba(212, 189, 138, 0.8);
-            border-left: 1px dashed rgba(23, 22, 20, 0.3);
-            border-right: 1px dashed rgba(23, 22, 20, 0.3);
+            background: var(--papyrus);
+            border-left: 1px dashed rgba(23, 22, 20, 0.35);
+            border-right: 1px dashed rgba(23, 22, 20, 0.35);
             pointer-events: none;
             z-index: 5;
         }
 
         .crop-frame {
             position: relative;
-            border: 1.5px solid rgba(23, 22, 20, 0.35);
+            border: 1.5px solid rgba(23, 22, 20, 0.38);
             background: #141311;
         }
         .crop-frame::before,
@@ -273,18 +272,17 @@
         .crop-frame::before {
             top: 7px;
             left: 7px;
-            border-top: 2px solid var(--paper);
-            border-left: 2px solid var(--paper);
+            border-top: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
         }
         .crop-frame::after {
             bottom: 7px;
             right: 7px;
-            border-bottom: 2px solid var(--paper);
-            border-right: 2px solid var(--paper);
+            border-bottom: 2px solid var(--gold);
+            border-right: 2px solid var(--gold);
         }
 
-        /* Sections */
-        main { max-width: 1280px; margin: 0 auto; padding: 1.6rem 1.25rem 3rem; }
+        main { max-width: 1300px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
         .page-section { display: none; }
         .page-section.active-page { display: block; animation: pressTurnIn 0.24s steps(4, end) both; }
 
@@ -300,44 +298,44 @@
             grid-template-columns: 1.35fr 0.65fr;
             gap: 2.2rem;
             align-items: start;
-            margin-top: 1.4rem;
+            margin-top: 1.2rem;
         }
         @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
         h1 {
             margin: 0.45rem 0 1rem;
-            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-size: clamp(3rem, 7vw, 5.6rem);
             line-height: 0.96;
             letter-spacing: -0.03em;
-            font-weight: 900;
+            font-weight: 800;
         }
         .hero-lead {
             margin: 0 0 1.6rem;
-            font-size: 1.28rem;
+            font-size: 1.3rem;
             color: var(--ink-muted);
             max-width: 56ch;
         }
         .slate-card {
             border: 2px solid var(--ink);
             background: var(--paper-dark);
-            padding: 1.3rem;
+            padding: 1.35rem;
             font-family: var(--font-slate);
-            font-size: 0.95rem;
+            font-size: 0.98rem;
         }
         .slate-row {
             display: flex;
             justify-content: space-between;
             gap: 1rem;
-            padding: 0.55rem 0;
+            padding: 0.58rem 0;
             border-bottom: 1px dotted rgba(23, 22, 20, 0.35);
         }
         .slate-row:last-child { border-bottom: 0; }
 
-        /* Story / Abdallah page: small drawings, big real photos */
+        /* Abdallah Section */
         .mini-drawings-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.35rem;
         }
         .mini-sketch {
             display: flex;
@@ -347,10 +345,11 @@
             border: 2px solid var(--ink);
             background: var(--paper-dark);
             flex: 1 1 260px;
+            cursor: pointer;
         }
         .mini-sketch svg {
-            width: 64px;
-            height: 76px;
+            width: 62px;
+            height: 74px;
             border: 1.5px solid var(--ink);
             background: var(--paper);
             flex-shrink: 0;
@@ -358,8 +357,8 @@
         .big-photos-cta {
             width: 100%;
             justify-content: center;
-            padding: 1.15rem 1.5rem;
-            font-size: 1.12rem;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.15rem;
             margin-bottom: 1.5rem;
         }
         .real-photos-grid {
@@ -375,16 +374,8 @@
             position: relative;
             cursor: pointer;
         }
-        .photo-frame-card .aspect-box {
-            aspect-ratio: 3 / 4;
-            overflow: hidden;
-        }
-        .photo-frame-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+        .photo-frame-card .aspect-box { aspect-ratio: 3 / 4; overflow: hidden; }
+        .photo-frame-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         /* Portfolio */
         .toolbar {
@@ -396,9 +387,9 @@
             padding: 0.95rem 1.1rem;
             border: 2px solid var(--ink);
             background: var(--paper-dark);
-            margin-bottom: 1.8rem;
+            margin-bottom: 1.6rem;
             font-family: var(--font-slate);
-            font-size: 0.92rem;
+            font-size: 0.95rem;
         }
         .section-head {
             display: flex;
@@ -408,14 +399,14 @@
             gap: 0.75rem;
             margin-bottom: 1.15rem;
         }
-        .section-head h3 { margin: 0; font-size: 1.65rem; }
+        .section-head h3 { margin: 0; font-size: 1.7rem; }
 
         .sprocket-strip {
-            height: 13px;
+            height: 14px;
             background: repeating-linear-gradient(
                 90deg,
                 var(--ink) 0 11px,
-                var(--paper) 11px 19px,
+                var(--gold) 11px 19px,
                 var(--ink) 19px 30px
             );
             border-bottom: 1.5px solid var(--ink);
@@ -467,11 +458,11 @@
         .proof-card:hover .proof-click-layer { background: rgba(20, 19, 17, 0.34); }
         .play-slate {
             padding: 0.42rem 0.78rem;
-            border: 2px solid var(--paper);
+            border: 2px solid var(--gold);
             background: var(--ink);
             color: var(--paper);
             font-family: var(--font-slate);
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 700;
         }
         .proof-meta {
@@ -482,7 +473,7 @@
             justify-content: space-between;
             gap: 0.5rem;
             font-family: var(--font-slate);
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             background: var(--paper-dark);
         }
         .loupe-btn {
@@ -490,8 +481,8 @@
             background: var(--paper);
             color: var(--ink);
             font-family: var(--font-slate);
-            font-size: 0.75rem;
-            padding: 0.2rem 0.5rem;
+            font-size: 0.76rem;
+            padding: 0.2rem 0.55rem;
             cursor: pointer;
         }
         .loupe-btn:hover { background: var(--ink); color: var(--paper); }
@@ -501,18 +492,18 @@
             border: 2px solid var(--ink);
             background: var(--paper);
             padding: 2.2rem;
-            max-width: 860px;
+            max-width: 880px;
             margin: 0 auto;
         }
         .contact-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.35rem; }
 
         footer {
-            max-width: 1280px;
+            max-width: 1300px;
             margin: 2rem auto 0;
             padding: 1.1rem 1.25rem 2.6rem;
             border-top: 2px solid var(--ink);
             font-family: var(--font-slate);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             color: var(--ink-muted);
             display: flex;
             flex-wrap: wrap;
@@ -535,7 +526,7 @@
         .modal-sheet {
             width: 100%;
             max-width: 1020px;
-            border: 2px solid var(--paper);
+            border: 2px solid var(--gold);
             background: var(--paper);
             color: var(--ink);
         }
@@ -548,7 +539,7 @@
             align-items: center;
             gap: 0.75rem;
             font-family: var(--font-slate);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
         }
         .modal-head { border-bottom: 2px solid var(--ink); }
         .modal-foot { border-top: 2px solid var(--ink); }
@@ -568,11 +559,11 @@
             bottom: 1.1rem;
             left: 1.1rem;
             z-index: 120;
-            border: 2px solid var(--ink);
+            border: 2px solid var(--gold);
             background: var(--ink);
             color: var(--paper);
             font-family: var(--font-slate);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             padding: 0.65rem 1rem;
             opacity: 0;
             transform: translateY(12px);
@@ -585,29 +576,31 @@
 <body>
     <div id="ruler-bar" aria-hidden="true"></div>
 
-    <!-- Press / Newspaper Ticker -->
-    <div class="press-ticker" aria-label="Studio Press Strip">
+    <!-- Press Ticker -->
+    <div class="press-ticker" aria-label="Egypt Press Ticker">
         <div class="press-track">
-            <span class="press-item">◆ EGYPT 3D DESK</span>
-            <span class="press-item">▲ BLENDER CYCLES &amp; EEVEE</span>
-            <span class="press-item">◈ 75 STILLS · 16 CUTS</span>
-            <span class="press-item">✦ يا ساتر على الريندر — شغل إيد</span>
-            <span class="press-item">▲ أهرامات &amp; جدعنة</span>
-            <span class="press-item">◆ EGYPT 3D DESK</span>
-            <span class="press-item">▲ BLENDER CYCLES &amp; EEVEE</span>
-            <span class="press-item">◈ 75 STILLS · 16 CUTS</span>
-            <span class="press-item">✦ يا ساتر على الريندر — شغل إيد</span>
-            <span class="press-item">▲ أهرامات &amp; جدعنة</span>
+            <span>▲ GIZA 3D DESK</span>
+            <span>◈ EYE OF HORUS · MAAT PASS</span>
+            <span>☥ ANKH CACHE · EGYPT</span>
+            <span>✦ BALADI GRIT · RA CUT</span>
+            <span>🪲 SCARAB RENDER · 75 STILLS</span>
+            <span>🏛 JED COLUMN · 16 CUTS</span>
+            <span>▲ GIZA 3D DESK</span>
+            <span>◈ EYE OF HORUS · MAAT PASS</span>
+            <span>☥ ANKH CACHE · EGYPT</span>
+            <span>✦ BALADI GRIT · RA CUT</span>
+            <span>🪲 SCARAB RENDER · 75 STILLS</span>
+            <span>🏛 JED COLUMN · 16 CUTS</span>
         </div>
     </div>
 
     <header>
         <div class="nav-wrap">
             <a href="#home" class="brand" onclick="navigateTo('home'); return false;">
-                <div class="brand-box">AK</div>
+                <div class="brand-box">☥</div>
                 <div>
-                    <div style="font-weight:900; font-size:1.15rem; line-height:1.1;">Abdallah Khafagah</div>
-                    <div class="mono" style="font-size:0.8rem; color:var(--ink-muted);">Blender Reel &middot; Egypt</div>
+                    <div style="font-weight:800; font-size:1.18rem; line-height:1.1;">Abdallah Khafagah</div>
+                    <div class="mono" style="font-size:0.82rem; color:var(--ink-muted);">Blender Reel &middot; Egypt</div>
                 </div>
             </a>
 
@@ -621,7 +614,8 @@
             </nav>
 
             <div class="nav-actions">
-                <button type="button" id="sticker-toggle-btn" class="btn" onclick="toggleStickers()">Props: ON</button>
+                <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'PYRAMID SHAKE // EGYPT')">▲</button>
+                <button type="button" id="props-toggle-btn" class="btn" onclick="toggleProps()">Props: ON</button>
                 <button type="button" id="sound-toggle-btn" class="btn" onclick="toggleSound()">Audio: ON</button>
                 <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact'); return false;">Hire Me</a>
             </div>
@@ -629,22 +623,26 @@
     </header>
 
     <main>
-        <!-- Reusable Egyptian Folk Interactive Strip -->
-        <div class="egypt-strip" aria-label="Egyptian Folk Props">
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'يا ساتر على الإضاءة!')">
-                <svg viewBox="0 0 32 32" fill="none"><polygon points="16,4 29,27 3,27" stroke="#c95b14" stroke-width="2.5" fill="#e2d8c5"/><line x1="16" y1="4" x2="16" y2="27" stroke="#171614" stroke-width="1.5"/></svg>
-                <span>الأهرامات</span>
+        <!-- Reusable Pharaoh & Baladi Strip -->
+        <div class="prop-cluster" aria-label="Egyptian Props">
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'GIZA PYRAMIDS // MAAT PASS')">
+                <svg viewBox="0 0 32 32" fill="none"><polygon points="16,4 29,27 3,27" stroke="#c95b14" stroke-width="2.5" fill="#e1d6c2"/><line x1="16" y1="4" x2="16" y2="27" stroke="#171614" stroke-width="1.6"/></svg>
+                <span>PYRAMIDS</span>
             </button>
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'عين حورس شايفة كل تفصيلة')">
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'EYE OF HORUS // CLEAR VIEW')">
                 <svg viewBox="0 0 32 32" fill="none"><path d="M3 16 Q16 5 29 16 Q16 27 3 16 Z" stroke="#1d5b79" stroke-width="2.4"/><circle cx="16" cy="16" r="4" fill="#171614"/><path d="M16 20 L16 28 M21 20 L24 26" stroke="#1d5b79" stroke-width="2"/></svg>
-                <span>عين حورس</span>
+                <span>HORUS EYE</span>
             </button>
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'على الله · شغل مصري')">
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'ANKH // LIFE & TIMING')">
                 <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="10" r="5" stroke="#b68928" stroke-width="2.4"/><line x1="16" y1="15" x2="16" y2="29" stroke="#b68928" stroke-width="2.4"/><line x1="8" y1="19" x2="24" y2="19" stroke="#b68928" stroke-width="2.4"/></svg>
-                <span>مفتاح الحياة</span>
+                <span>ANKH</span>
             </button>
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'جدعنة في كل فريم')">
-                <span>✦ جدعنة</span>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'SCARAB // CACHE LOCKED')">
+                <svg viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="17" rx="7" ry="9" stroke="#171614" stroke-width="2.2" fill="#cbb88d"/><path d="M9 13 L4 9 M9 18 L3 18 M23 13 L28 9 M23 18 L29 18" stroke="#171614" stroke-width="2"/></svg>
+                <span>SCARAB</span>
+            </button>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'BALADI GRIT // EGYPT')">
+                <span>✦ BALADI</span>
             </button>
         </div>
 
@@ -654,12 +652,12 @@
                 <div class="tape-strip"></div>
                 <div class="hero-grid">
                     <div>
-                        <div class="mono" style="font-size:0.92rem; color:var(--nile); font-weight:700;">
-                            BLENDER CYCLES &amp; EEVEE &middot; EGYPT
+                        <div class="mono" style="font-size:0.95rem; color:var(--nile); font-weight:700;">
+                            ▲ BLENDER CYCLES &amp; EEVEE &middot; EGYPT
                         </div>
                         <h1>Abdallah<br>Khafagah</h1>
                         <p class="hero-lead">
-                            3D artist from Egypt. I build realistic spaces, fluid and explosion sims, VHS rooms, and short cuts with care.
+                            3D artist from Egypt. Photoreal spaces, fluid and explosion sims, VHS rooms, and short cuts built from scratch.
                         </p>
                         <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
                             <a href="#portfolio" class="btn btn-primary" onclick="navigateTo('portfolio'); return false;">
@@ -674,28 +672,27 @@
                     <aside class="slate-card" aria-label="Reel Slate">
                         <div class="slate-row"><span>STILLS</span><strong><span class="pencil-ring">75</span></strong></div>
                         <div class="slate-row"><span>VIDEOS</span><strong><span class="pencil-ring">16</span></strong></div>
-                        <div class="slate-row"><span>ENGINE</span><strong>Cycles / Eevee</strong></div>
-                        <div class="slate-row"><span>PLACE</span><strong>Egypt</strong></div>
+                        <div class="slate-row"><span>PASS</span><strong>RA / CYCLES</strong></div>
+                        <div class="slate-row"><span>ORIGIN</span><strong>Egypt</strong></div>
                     </aside>
                 </div>
             </div>
         </section>
 
-        <div class="torn-rule" aria-hidden="true"></div>
+        <div class="frieze-band" aria-hidden="true"></div>
 
         <!-- 02: Abdallah -->
         <section id="story" class="page-section">
             <div class="section-head">
                 <div>
-                    <div class="mono" style="font-size:0.85rem; color:var(--ink-muted);">02 // ABDOLLAH</div>
-                    <h2 style="margin:0; font-size:2.3rem;">Abdallah</h2>
+                    <div class="mono" style="font-size:0.88rem; color:var(--ink-muted);">02 // ABDOLLAH · EGYPT</div>
+                    <h2 style="margin:0; font-size:2.35rem;">Abdallah</h2>
                 </div>
-                <button type="button" class="egypt-prop" onclick="shakeProp(this, 'أهلاً بيك في مصر')">▲ هزة مصرية</button>
+                <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'PYRAMID RUMBLE')">▲ SHAKE</button>
             </div>
 
-            <!-- Small drawings -->
             <div id="story-drawings" class="mini-drawings-bar">
-                <div class="mini-sketch" onclick="shakeProp(this, 'رسمة زمان')">
+                <div class="mini-sketch" onclick="shakeProp(this, 'YOUNG SKETCH // EGYPT')">
                     <svg viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="120" cy="115" r="56" fill="#171614"/>
                         <path d="M72 120 Q72 185 120 190 Q168 185 168 120 Q168 78 120 78 Q72 78 72 120 Z" fill="#e2b494"/>
@@ -703,60 +700,58 @@
                         <path d="M104 156 Q120 168 136 156" fill="none" stroke="#6e382e" stroke-width="4" stroke-linecap="round"/>
                         <path d="M40 280 C55 210 85 195 120 195 C155 195 185 210 200 280 Z" fill="#1d5b79"/>
                     </svg>
-                    <div class="mono" style="font-size:0.82rem;"><strong>Young Abdallah</strong><br><span style="color:var(--ink-muted);">Sketch note · Egypt</span></div>
+                    <div class="mono" style="font-size:0.85rem;"><strong>Young Abdallah</strong><br><span style="color:var(--ink-muted);">Sketch &middot; Egypt</span></div>
                 </div>
 
-                <div class="mini-sketch" onclick="shakeProp(this, 'رسمة دلوقتي')">
+                <div class="mini-sketch" onclick="shakeProp(this, 'STUDIO SKETCH // EGYPT')">
                     <svg viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
                         <g fill="#1b1917"><circle cx="72" cy="112" r="24"/><circle cx="168" cy="112" r="24"/><circle cx="95" cy="78" r="26"/><circle cx="145" cy="78" r="26"/><circle cx="120" cy="70" r="30"/></g>
                         <path d="M74 118 Q74 188 120 192 Q166 188 166 118 Q166 80 120 80 Q74 80 74 118 Z" fill="#e2b494"/>
                         <g fill="rgba(239,233,220,0.4)" stroke="#171614" stroke-width="4"><rect x="82" y="122" width="32" height="24" rx="4"/><rect x="126" y="122" width="32" height="24" rx="4"/></g>
                         <path d="M35 280 C50 205 80 192 120 192 C160 192 190 205 205 280 Z" fill="#c95b14"/>
                     </svg>
-                    <div class="mono" style="font-size:0.82rem;"><strong>Abdallah Now</strong><br><span style="color:var(--ink-muted);">Studio note · Egypt</span></div>
+                    <div class="mono" style="font-size:0.85rem;"><strong>Abdallah Now</strong><br><span style="color:var(--ink-muted);">Reel Desk &middot; Egypt</span></div>
                 </div>
             </div>
 
-            <!-- Big clear button to reveal real photos -->
             <button type="button" id="reveal-photos-btn" class="btn btn-primary big-photos-cta" onclick="revealRealPhotos()">
-                ↓ افتح صوري الحقيقية (Real Photos) ↓
+                ↓ SHOW REAL PHOTOS (STORY 01–04) ↓
             </button>
 
-            <!-- Big real photos grid -->
             <div id="story-sequence-grid" class="real-photos-grid hidden">
                 <div class="photo-frame-card" onclick="openStoryLightbox(1)">
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/1.jpg" alt="Abdallah 01" onerror="handleStoryImgFallback(this, 1)"></div>
-                    <div class="mono" style="margin-top:0.65rem; font-size:0.9rem;"><strong>PHOTO 01</strong> &middot; story/1.jpg</div>
+                    <div class="mono" style="margin-top:0.65rem; font-size:0.92rem;"><strong>▲ PHOTO 01</strong> &middot; story/1.jpg</div>
                 </div>
                 <div class="photo-frame-card" onclick="openStoryLightbox(2)">
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/2.jpg" alt="Abdallah 02" onerror="handleStoryImgFallback(this, 2)"></div>
-                    <div class="mono" style="margin-top:0.65rem; font-size:0.9rem;"><strong>PHOTO 02</strong> &middot; story/2.jpg</div>
+                    <div class="mono" style="margin-top:0.65rem; font-size:0.92rem;"><strong>◈ PHOTO 02</strong> &middot; story/2.jpg</div>
                 </div>
                 <div class="photo-frame-card" onclick="openStoryLightbox(3)">
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/3.jpg" alt="Abdallah 03" onerror="handleStoryImgFallback(this, 3)"></div>
-                    <div class="mono" style="margin-top:0.65rem; font-size:0.9rem;"><strong>PHOTO 03</strong> &middot; story/3.jpg</div>
+                    <div class="mono" style="margin-top:0.65rem; font-size:0.92rem;"><strong>☥ PHOTO 03</strong> &middot; story/3.jpg</div>
                 </div>
                 <div class="photo-frame-card" onclick="openStoryLightbox(4)">
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/4.jpg" alt="Abdallah 04" onerror="handleStoryImgFallback(this, 4)"></div>
-                    <div class="mono" style="margin-top:0.65rem; font-size:0.9rem;"><strong>PHOTO 04</strong> &middot; story/4.jpg</div>
+                    <div class="mono" style="margin-top:0.65rem; font-size:0.92rem;"><strong>🪲 PHOTO 04</strong> &middot; story/4.jpg</div>
                 </div>
             </div>
         </section>
 
-        <div class="torn-rule" aria-hidden="true"></div>
+        <div class="frieze-band" aria-hidden="true"></div>
 
         <!-- 03: Works -->
         <section id="portfolio" class="page-section">
             <div class="section-head">
                 <div>
-                    <div class="mono" style="font-size:0.85rem; color:var(--ink-muted);">03 // WORKS</div>
-                    <h2 style="margin:0; font-size:2.3rem;">Renders &amp; Videos</h2>
+                    <div class="mono" style="font-size:0.88rem; color:var(--ink-muted);">03 // WORKS · EGYPT</div>
+                    <h2 style="margin:0; font-size:2.35rem;">Renders &amp; Videos</h2>
                 </div>
-                <button type="button" class="egypt-prop" onclick="shakeProp(this, 'أهرامات الريندر')">▲ هز المعرض</button>
+                <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'HORUS SHAKE')">◈ SHAKE</button>
             </div>
 
             <div class="toolbar">
@@ -776,6 +771,8 @@
                 <div id="images-grid" class="images-grid"></div>
             </div>
 
+            <div class="frieze-band" aria-hidden="true"></div>
+
             <div id="videos-section">
                 <div class="section-head">
                     <h3>Videos &amp; Cuts <span class="mono" style="font-size:0.95rem; color:var(--ink-muted);">[01–16]</span></h3>
@@ -784,15 +781,15 @@
             </div>
         </section>
 
-        <div class="torn-rule" aria-hidden="true"></div>
+        <div class="frieze-band" aria-hidden="true"></div>
 
         <!-- 04: Contact -->
         <section id="contact" class="page-section">
             <div class="contact-box">
-                <div class="mono" style="font-size:0.88rem; color:var(--nile); font-weight:700;">04 // CONTACT · EGYPT</div>
-                <h2 style="margin:0.4rem 0 0.6rem; font-size:2.2rem;">Work With Me</h2>
-                <p style="margin:0; font-size:1.12rem; color:var(--ink-muted);">
-                    Open for 3D scenes, product shots, simulations, and short animations.
+                <div class="mono" style="font-size:0.9rem; color:var(--nile); font-weight:700;">04 // CONTACT &middot; EGYPT</div>
+                <h2 style="margin:0.4rem 0 0.6rem; font-size:2.25rem;">Work With Me</h2>
+                <p style="margin:0; font-size:1.15rem; color:var(--ink-muted);">
+                    3D environments, product shots, simulations, and short cuts.
                 </p>
                 <div class="contact-links">
                     <a href="mailto:youfindabdallah@gmail.com" class="btn btn-primary">youfindabdallah@gmail.com</a>
@@ -807,8 +804,10 @@
     <footer>
         <p style="margin:0;">&copy; 2026 <strong>Abdallah Khafagah</strong> &middot; Egypt</p>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'تحيا مصر')">▲ هرم</button>
-            <button type="button" class="egypt-prop" onclick="shakeProp(this, 'على بركة الله')">◈ عين حورس</button>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'GIZA')">▲</button>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'HORUS')">◈</button>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'ANKH')">☥</button>
+            <button type="button" class="pharaoh-prop" onclick="shakeProp(this, 'SCARAB')">🪲</button>
         </div>
     </footer>
 
@@ -817,7 +816,7 @@
         <div class="modal-sheet" onclick="event.stopPropagation()">
             <div class="modal-head">
                 <div>
-                    <strong id="modal-title" style="font-size:1.05rem;"></strong>
+                    <strong id="modal-title" style="font-size:1.08rem;"></strong>
                     <span id="modal-subtitle" style="margin-left:0.5rem; color:var(--ink-muted);"></span>
                 </div>
                 <button type="button" class="btn" style="padding:0.3rem 0.7rem;" onclick="closeMediaModal()">Close</button>
@@ -862,9 +861,11 @@
             16: '1NOwwQXGpDgGax7dWFdn5lW8KBSgbZlgW'
         };
 
+        const GLYPHS = ['▲', '◈', '☥', '🪲'];
+
         let audioCtx = null;
         let soundEnabled = true;
-        let stickersEnabled = true;
+        let propsEnabled = true;
         let wireframePass = false;
         let toastTimer = null;
         let activeModalState = null;
@@ -896,7 +897,7 @@
             }
         }
 
-        function playTap(freq = 150) {
+        function playTap(freq = 160) {
             if (!soundEnabled) return;
             initAudio();
             if (!audioCtx) return;
@@ -906,7 +907,7 @@
                 const gain = audioCtx.createGain();
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(freq, now);
-                osc.frequency.exponentialRampToValueAtTime(60, now + 0.05);
+                osc.frequency.exponentialRampToValueAtTime(62, now + 0.05);
                 gain.gain.setValueAtTime(0.035, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
                 osc.connect(gain);
@@ -921,7 +922,7 @@
             el.classList.remove('shake-now');
             void el.offsetWidth;
             el.classList.add('shake-now');
-            playTap(210);
+            playTap(220);
             if (label) showToast(label);
         }
 
@@ -933,12 +934,12 @@
             showToast(soundEnabled ? 'Audio ON' : 'Audio OFF');
         }
 
-        function toggleStickers() {
-            stickersEnabled = !stickersEnabled;
-            document.body.classList.toggle('stickers-off', !stickersEnabled);
-            const btn = document.getElementById('sticker-toggle-btn');
-            if (btn) btn.textContent = stickersEnabled ? 'Props: ON' : 'Props: OFF';
-            playTap(165);
+        function toggleProps() {
+            propsEnabled = !propsEnabled;
+            document.body.classList.toggle('props-off', !propsEnabled);
+            const btn = document.getElementById('props-toggle-btn');
+            if (btn) btn.textContent = propsEnabled ? 'Props: ON' : 'Props: OFF';
+            playTap(170);
         }
 
         function toggleSheetDensity() {
@@ -947,7 +948,7 @@
             if (!grid) return;
             const compact = grid.classList.toggle('compact-sheet');
             if (btn) btn.textContent = compact ? 'Grid: Compact' : 'Grid: Wide';
-            playTap(180);
+            playTap(185);
         }
 
         function toggleWireframePass() {
@@ -957,7 +958,7 @@
             });
             const btn = document.getElementById('wireframe-toggle-btn');
             if (btn) btn.textContent = wireframePass ? 'Pass: Mono' : 'Pass: Color';
-            playTap(220);
+            playTap(225);
         }
 
         function navigateTo(pageId) {
@@ -1031,14 +1032,15 @@
             if (iGrid) {
                 let html = '';
                 for (let i = 1; i <= IMAGE_COUNT; i++) {
+                    const glyph = GLYPHS[i % GLYPHS.length];
                     html += `
                         <article class="proof-card">
                             <button type="button" class="proof-trigger crop-frame${wireframePass ? ' wireframe-mode' : ''}" onclick="openMediaModal('image', ${i})">
                                 <img src="images/${i}.jpg" alt="Still ${pad3(i)}" loading="lazy" onerror="handleGalleryImgFallback(this, ${i})">
-                                <span class="proof-click-layer"><span class="play-slate">VIEW ${pad3(i)}</span></span>
+                                <span class="proof-click-layer"><span class="play-slate">${glyph} VIEW ${pad3(i)}</span></span>
                             </button>
                             <div class="proof-meta">
-                                <span>STILL_${pad3(i)}</span>
+                                <span>${glyph} STILL_${pad3(i)}</span>
                                 <button type="button" class="loupe-btn" onclick="openMediaModal('image', ${i})">OPEN</button>
                             </div>
                         </article>
@@ -1050,6 +1052,7 @@
             if (vGrid) {
                 let html = '';
                 for (let i = 1; i <= VIDEO_COUNT; i++) {
+                    const glyph = GLYPHS[i % GLYPHS.length];
                     const previewUrl = getDrivePreviewUrl(i);
                     const mediaHtml = previewUrl
                         ? `<iframe src="${previewUrl}" allow="autoplay; fullscreen" loading="lazy" title="Video ${pad2(i)}"></iframe>`
@@ -1059,10 +1062,10 @@
                             <div class="sprocket-strip" aria-hidden="true"></div>
                             <div class="proof-trigger crop-frame" onclick="openMediaModal('video', ${i})">
                                 ${mediaHtml}
-                                <span class="proof-click-layer"><span class="play-slate">VIDEO ${pad2(i)}</span></span>
+                                <span class="proof-click-layer"><span class="play-slate">${glyph} VIDEO ${pad2(i)}</span></span>
                             </div>
                             <div class="proof-meta">
-                                <span>VIDEO_${pad2(i)}</span>
+                                <span>${glyph} VIDEO_${pad2(i)}</span>
                                 <span>EGYPT</span>
                             </div>
                         </article>
@@ -1080,7 +1083,7 @@
             if (!modal || !img || !vid || !iframe) return;
 
             activeModalState = { type, slot };
-            playTap(200);
+            playTap(205);
 
             if (type === 'video') {
                 img.classList.add('hidden');
