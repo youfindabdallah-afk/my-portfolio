@@ -1,523 +1,820 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Producer Abdallah Khafagah — 3D Artist Portfolio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Abdallah Khafagah — Blender Reel &amp; Contact Sheet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Cairo', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        blender: {
-                            orange: '#ff6b00',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        #warp-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 90;
-            pointer-events: none;
-            opacity: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.45) 0%, rgba(56, 189, 248, 0.12) 48%, rgba(255, 107, 0, 0.12) 100%);
-            backdrop-filter: blur(8px);
-            transition: opacity 0.28s ease;
-        }
-        #warp-overlay.active { opacity: 1; }
-        .warp-wave {
-            position: absolute;
-            inset: -45%;
-            border-radius: 9999px;
-            opacity: 0;
-            transform: scale(2.1) rotate(0deg);
-        }
-        .warp-streaks {
-            position: absolute;
-            inset: -30%;
-            border-radius: 9999px;
-            opacity: 0;
-            background: repeating-conic-gradient(
-                from 0deg,
-                rgba(186, 230, 253, 0.22) 0deg 2deg,
-                rgba(255, 107, 0, 0.2) 2deg 7deg,
-                transparent 7deg 13deg,
-                rgba(56, 189, 248, 0.22) 13deg 17deg,
-                transparent 17deg 26deg
-            );
-            -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.25) 0 14%, #000 32% 76%, transparent 100%);
-            mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.25) 0 14%, #000 32% 76%, transparent 100%);
-        }
-        #warp-overlay.pulling .warp-streaks {
-            animation: warpStreaksRush 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        #warp-overlay.pulling .warp-wave-1 {
-            background: conic-gradient(from 0deg, rgba(255, 107, 0, 0.34), rgba(186, 230, 253, 0.24), rgba(56, 189, 248, 0.32), rgba(251, 191, 36, 0.24), rgba(255, 107, 0, 0.34));
-            -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 0 24%, #000 42% 68%, transparent 88%);
-            mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 0 24%, #000 42% 68%, transparent 88%);
-            filter: blur(28px);
-            animation: accretionSpinIn 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        #warp-overlay.pulling .warp-wave-2 {
-            background: radial-gradient(circle, rgba(186, 230, 253, 0.28) 0%, rgba(56, 189, 248, 0.22) 38%, rgba(255, 107, 0, 0.2) 64%, transparent 84%);
-            filter: blur(34px);
-            animation: photonRingPull 1.95s ease-in-out forwards;
-        }
-        .warp-arrived-text {
-            position: relative;
-            z-index: 2;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 900;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
-            color: #f8fafc;
-            font-size: clamp(1.5rem, 4.5vw, 2.8rem);
-            opacity: 0;
-            transform: scale(0.88) translateY(8px);
-            text-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 0 34px rgba(255, 107, 0, 0.4);
-            transition: opacity 0.25s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        #warp-overlay.arrived .warp-arrived-text {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-        @keyframes accretionSpinIn {
-            0% { opacity: 0; transform: scale(2.05) rotate(0deg); }
-            40% { opacity: 0.65; transform: scale(1.25) rotate(65deg); }
-            100% { opacity: 0; transform: scale(0.8) rotate(145deg); }
-        }
-        @keyframes photonRingPull {
-            0% { opacity: 0; transform: scale(0.75); }
-            45% { opacity: 0.55; transform: scale(1.18); }
-            100% { opacity: 0; transform: scale(0.9); }
-        }
-        @keyframes warpStreaksRush {
-            0% { opacity: 0; transform: scale(1.9); }
-            45% { opacity: 0.52; transform: scale(1.12); }
-            100% { opacity: 0; transform: scale(0.65); }
+        :root {
+            --paper: #ebe6dc;
+            --paper-dark: #dfd8ca;
+            --ink: #161513;
+            --ink-muted: #57534c;
+            --rule: #2b2824;
+            --amber: #c85a17;
+            --slate-blue: #274c66;
+            --stamp-red: #9b2c2c;
+            --moss: #2f5241;
+            --font-display: 'Space Grotesk', 'Cairo', sans-serif;
+            --font-slate: 'Courier Prime', monospace;
         }
 
-        :root {
-            --blender-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 32 32'%3E%3Ccircle cx='17' cy='18' r='8' fill='none' stroke='%23ff6b00' stroke-width='3'/%3E%3Ccircle cx='17' cy='18' r='3.5' fill='%23265787'/%3E%3Cpath d='M5 14 L15 10 M9 20 L14 17 M11 8 L17 11' stroke='%23ff6b00' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") 8 8, auto;
-        }
-        *, *::before, *::after, *:hover, *:active, *:focus, a, button, input, select, textarea, label, [onclick] {
-            cursor: var(--blender-cursor) !important;
-        }
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { scroll-behavior: auto; }
 
         body {
-            background-color: #07070a;
-            color: #f4f4f5;
-            font-family: 'Inter', 'Cairo', sans-serif;
-            overflow-x: hidden;
-        }
-        .wave-bg {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background:
-                radial-gradient(ellipse 45% 60% at 0% 35%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
-                radial-gradient(ellipse 45% 60% at 100% 55%, rgba(255, 107, 0, 0.13) 0%, transparent 70%),
-                radial-gradient(ellipse 50% 45% at 50% 100%, rgba(99, 102, 241, 0.10) 0%, transparent 70%);
-        }
-        .bg-grid {
-            background-color: #07070a;
-            background-attachment: fixed;
-            background-size: 44px 44px;
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-display);
+            line-height: 1.5;
             background-image:
-                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
-                radial-gradient(circle at 80% 75%, rgba(255, 107, 0, 0.06), transparent 45%),
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+                radial-gradient(rgba(22, 21, 19, 0.08) 1px, transparent 0),
+                linear-gradient(to right, rgba(22, 21, 19, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(22, 21, 19, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px, 120px 120px, 120px 120px;
         }
-        .glass {
-            background: rgba(16, 16, 22, 0.68);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+
+        /* Optional physical sticker visibility toggle */
+        body.stickers-off .studio-sticker,
+        body.stickers-off .tape-strip { display: none; }
+
+        /* Stepped 3-frame registration jitter for physical stamps */
+        @keyframes gateJitter {
+            0%, 100% { transform: translate(0, 0) rotate(var(--tilt, -3deg)); }
+            33% { transform: translate(0.6px, -0.5px) rotate(calc(var(--tilt, -3deg) + 0.4deg)); }
+            66% { transform: translate(-0.6px, 0.5px) rotate(calc(var(--tilt, -3deg) - 0.4deg)); }
         }
-        .glass-strong {
-            background: rgba(12, 12, 18, 0.90);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+
+        @keyframes proofTurnIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        #scroll-progress {
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        .mono { font-family: var(--font-slate); }
+        .hidden { display: none !important; }
+
+        /* Top ruler progress bar (no glow) */
+        #ruler-bar {
             position: fixed;
             top: 0;
             left: 0;
-            height: 4px;
+            height: 3px;
             width: 0%;
-            background: linear-gradient(90deg, #38bdf8, #6366f1, #ff6b00);
-            z-index: 60;
-            box-shadow: 0 0 12px rgba(255, 107, 0, 0.6);
-            transition: width 0.08s linear;
+            background: var(--amber);
+            z-index: 80;
         }
-        .reveal {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+
+        /* Torn paper divider */
+        .torn-rule {
+            height: 14px;
+            width: 100%;
+            margin: 2.5rem 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 L18 3 L37 10 L62 4 L88 11 L115 2 L144 9 L172 5 L201 12 L233 3 L262 10 L295 4 L326 11 L358 3 L384 9 L400 6 L400 14 L0 14 Z' fill='%232b2824'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            opacity: 0.75;
         }
-        .reveal.active { opacity: 1; transform: translateY(0); }
-        .page-section {
-            display: none;
-            background: transparent;
-            animation: pageFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .page-section.active-page { display: block; }
-        #home.page-section.active-page { display: flex; }
-        @keyframes pageFadeIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .modal-backdrop {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.28s ease;
-        }
-        .modal-backdrop.open { opacity: 1; pointer-events: auto; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #07070a; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #ff6b00; }
-        .side-scroll-line {
-            position: fixed;
-            top: -100px;
-            bottom: -100px;
-            width: 14px;
-            pointer-events: none;
-            z-index: 25;
-            opacity: 0.85;
-            will-change: transform;
-        }
-        .side-scroll-line-left {
-            left: 8px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='90' viewBox='0 0 14 90'%3E%3Cpath d='M7 0 C12 22.5 2 45 7 67.5 C12 90 7 90 7 90' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-            background-repeat: repeat-y;
-            background-size: 14px 90px;
-        }
-        .side-scroll-line-right {
-            right: 8px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='90' viewBox='0 0 14 90'%3E%3Cpath d='M7 0 C2 22.5 12 45 7 67.5 C2 90 7 90 7 90' fill='none' stroke='%23ff6b00' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-            background-repeat: repeat-y;
-            background-size: 14px 90px;
-        }
-        @keyframes cursorBlink {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
-        }
-        .type-cursor {
+
+        /* Grease pencil circle / underline */
+        .pencil-ring {
+            position: relative;
             display: inline-block;
-            width: 8px;
-            height: 1em;
-            background-color: currentColor;
-            margin-left: 4px;
-            vertical-align: -2px;
-            animation: cursorBlink 0.75s steps(1) infinite;
+            padding: 0 0.22em;
         }
-        @keyframes flagWave {
-            0%, 100% { transform: perspective(120px) rotateY(-8deg) skewY(-2deg); }
-            50% { transform: perspective(120px) rotateY(10deg) skewY(2deg); }
+        .pencil-ring::after {
+            content: "";
+            position: absolute;
+            inset: -0.14em -0.22em;
+            border: 2px solid var(--stamp-red);
+            border-radius: 48% 54% 44% 58% / 56% 42% 58% 46%;
+            transform: rotate(-3deg);
+            pointer-events: none;
         }
-        @keyframes waveFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
+
+        /* Rubber stamps & tape */
+        .studio-sticker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.55rem;
+            border: 2px solid currentColor;
+            border-radius: 2px;
+            font-family: var(--font-slate);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            transform: rotate(var(--tilt, -3deg));
+            background: rgba(235, 230, 220, 0.92);
+            user-select: none;
         }
-        .flag-wave { animation: flagWave 2.4s ease-in-out infinite; transform-origin: left center; }
-        .wave-line { animation: waveFloat 3s ease-in-out infinite; }
+        .studio-sticker:hover { animation: gateJitter 0.24s steps(3, end) infinite; }
+        .stamp-human { color: var(--stamp-red); --tilt: -2.5deg; }
+        .stamp-cycles { color: var(--slate-blue); --tilt: 2deg; }
+        .stamp-rough { color: var(--amber); --tilt: -4deg; }
+        .stamp-nosynth { color: var(--moss); --tilt: 1.5deg; }
+
+        .tape-strip {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            width: 68px;
+            height: 18px;
+            transform: translateX(-50%) rotate(-2deg);
+            background: rgba(214, 196, 156, 0.72);
+            border-left: 1px dashed rgba(22, 21, 19, 0.25);
+            border-right: 1px dashed rgba(22, 21, 19, 0.25);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Corner registration crop marks */
+        .crop-frame {
+            position: relative;
+            border: 1px solid rgba(22, 21, 19, 0.26);
+            background: #141311;
+        }
+        .crop-frame::before,
+        .crop-frame::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            pointer-events: none;
+            z-index: 6;
+        }
+        .crop-frame::before {
+            top: 6px;
+            left: 6px;
+            border-top: 2px solid var(--paper);
+            border-left: 2px solid var(--paper);
+        }
+        .crop-frame::after {
+            bottom: 6px;
+            right: 6px;
+            border-bottom: 2px solid var(--paper);
+            border-right: 2px solid var(--paper);
+        }
+
+        /* Header / Binder Nav */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(235, 230, 220, 0.95);
+            border-bottom: 2px solid var(--rule);
+            backdrop-filter: blur(6px);
+        }
+        .nav-wrap {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--ink);
+        }
+        .brand-box {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--ink);
+            background: var(--ink);
+            color: var(--paper);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-slate);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-link {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.3rem;
+            padding: 0.4rem 0.7rem;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+        .nav-link span { font-family: var(--font-slate); font-size: 0.72rem; color: var(--ink-muted); }
+        .nav-link:hover,
+        .nav-link.active {
+            border-color: var(--ink);
+            background: var(--paper-dark);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-thickness: 2px;
+        }
+        .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.9rem;
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-slate);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .btn:hover { background: var(--ink); color: var(--paper); }
+        .btn-primary { background: var(--amber); color: #fff; border-color: var(--ink); }
+        .btn-primary:hover { background: var(--ink); color: #fff; }
+
+        /* Page Sections */
+        main { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+        .page-section { display: none; }
+        .page-section.active-page { display: block; animation: proofTurnIn 0.22s steps(4, end) both; }
+
+        /* Reel Cover Sheet (Hero) */
+        .reel-sheet {
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            padding: clamp(1.5rem, 4vw, 3rem);
+            position: relative;
+        }
+        .reel-meta-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed var(--rule);
+            font-family: var(--font-slate);
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 2rem;
+            align-items: start;
+            margin-top: 1.75rem;
+        }
+        @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+        h1 {
+            margin: 0.5rem 0 1rem;
+            font-size: clamp(2.5rem, 6.5vw, 4.9rem);
+            line-height: 0.98;
+            letter-spacing: -0.03em;
+            font-weight: 800;
+        }
+        .hero-lead {
+            margin: 0 0 1.5rem;
+            font-size: 1.12rem;
+            color: var(--ink-muted);
+            max-width: 60ch;
+        }
+        .slate-card {
+            border: 2px solid var(--ink);
+            background: var(--paper-dark);
+            padding: 1.15rem;
+            position: relative;
+            font-family: var(--font-slate);
+            font-size: 0.82rem;
+        }
+        .slate-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.45rem 0;
+            border-bottom: 1px dotted rgba(22, 21, 19, 0.35);
+        }
+        .slate-row:last-child { border-bottom: 0; }
+
+        /* Story / Liner Notes */
+        .liner-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.25rem;
+        }
+        @media (max-width: 720px) { .liner-grid { grid-template-columns: 1fr; } }
+        .liner-card {
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            padding: 1rem;
+            position: relative;
+        }
+        .liner-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .liner-aspect { aspect-ratio: 4 / 5; overflow: hidden; }
+        .liner-caption {
+            margin-top: 0.75rem;
+            font-family: var(--font-slate);
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+
+        /* Portfolio Toolbar & Contact Sheet */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--ink);
+            background: var(--paper-dark);
+            margin-bottom: 1.75rem;
+            font-family: var(--font-slate);
+            font-size: 0.82rem;
+        }
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+        }
+        .section-head h3 { margin: 0; font-size: 1.45rem; }
+
+        /* Film sprocket edge accent for video cards */
+        .sprocket-strip {
+            height: 12px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--ink) 0 10px,
+                var(--paper) 10px 18px,
+                var(--ink) 18px 28px
+            );
+            border-bottom: 1px solid var(--ink);
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+        }
+        @media (max-width: 780px) { .videos-grid { grid-template-columns: 1fr; } }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .images-grid.compact-sheet {
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 0.65rem;
+        }
+        @media (max-width: 900px) { .images-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .images-grid { grid-template-columns: 1fr; } }
+
+        .proof-card {
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            position: relative;
+        }
+        .proof-trigger {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #141311;
+            overflow: hidden;
+            cursor: pointer;
+            border: 0;
+            padding: 0;
+            display: block;
+        }
+        .videos-grid .proof-trigger { aspect-ratio: 16 / 9; }
+        .proof-trigger img,
+        .proof-trigger iframe,
+        .proof-trigger video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .proof-trigger.wireframe-mode img { filter: grayscale(1) contrast(1.65) brightness(0.78); }
+        .proof-click-layer {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 19, 17, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .proof-card:hover .proof-click-layer { background: rgba(20, 19, 17, 0.34); }
+        .play-slate {
+            padding: 0.35rem 0.65rem;
+            border: 2px solid var(--paper);
+            background: var(--ink);
+            color: var(--paper);
+            font-family: var(--font-slate);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .proof-meta {
+            padding: 0.55rem 0.7rem;
+            border-top: 1px solid var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: var(--font-slate);
+            font-size: 0.72rem;
+            background: var(--paper-dark);
+        }
+        .loupe-btn {
+            border: 1px solid var(--ink);
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-slate);
+            font-size: 0.68rem;
+            padding: 0.15rem 0.4rem;
+            cursor: pointer;
+        }
+        .loupe-btn:hover { background: var(--ink); color: var(--paper); }
+
+        /* Contact & Colophon */
+        .contact-box {
+            border: 2px solid var(--ink);
+            background: var(--paper);
+            padding: 2rem;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .contact-links { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem; }
+
+        .colophon-strip {
+            max-width: 720px;
+            margin: 2rem auto 0;
+            padding: 1rem 1.25rem;
+            border-top: 2px solid var(--ink);
+            border-bottom: 1px dashed var(--rule);
+            font-family: var(--font-slate);
+            font-size: 0.82rem;
+            color: var(--ink-muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        footer {
+            max-width: 1240px;
+            margin: 2rem auto 0;
+            padding: 1rem 1.25rem 2.5rem;
+            font-family: var(--font-slate);
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Lightbox Modal */
+        #media-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(22, 21, 19, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #media-modal.open { display: flex; }
+        .modal-sheet {
+            width: 100%;
+            max-width: 980px;
+            border: 2px solid var(--paper);
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .modal-head {
+            padding: 0.65rem 1rem;
+            border-bottom: 2px solid var(--ink);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-slate);
+            font-size: 0.8rem;
+            background: var(--paper-dark);
+        }
+        .modal-stage {
+            background: #0d0c0b;
+            min-height: 280px;
+            max-height: 72vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-stage img,
+        .modal-stage video { max-width: 100%; max-height: 72vh; object-fit: contain; }
+        .modal-stage iframe { width: 100%; height: 68vh; border: 0; }
+        .modal-foot {
+            padding: 0.75rem 1rem;
+            border-top: 2px solid var(--ink);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--font-slate);
+            font-size: 0.78rem;
+            background: var(--paper-dark);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            z-index: 100;
+            border: 2px solid var(--ink);
+            background: var(--ink);
+            color: var(--paper);
+            font-family: var(--font-slate);
+            font-size: 0.78rem;
+            padding: 0.6rem 0.9rem;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.14s steps(2, end), transform 0.14s steps(2, end);
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
     </style>
 </head>
-<body class="bg-grid min-h-screen relative selection:bg-blender-orange selection:text-white">
+<body>
+    <div id="ruler-bar" aria-hidden="true"></div>
 
-    <div id="scroll-progress"></div>
-    <div id="side-line-left" class="side-scroll-line side-scroll-line-left" aria-hidden="true"></div>
-    <div id="side-line-right" class="side-scroll-line side-scroll-line-right" aria-hidden="true"></div>
-    <div id="global-3d-container" class="fixed inset-0 z-[1] opacity-25 pointer-events-none"></div>
-
-    <div id="warp-overlay" aria-hidden="true">
-        <div class="warp-streaks"></div>
-        <div class="warp-wave warp-wave-1"></div>
-        <div class="warp-wave warp-wave-2"></div>
-        <div id="warp-arrived-text" class="warp-arrived-text">Arrived.</div>
-    </div>
-
-    <div class="wave-bg"></div>
-
-    <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Scroll Sound"
-            class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full glass-strong border border-blender-orange text-blender-orange hover:text-white hover:bg-sky-500/20 shadow-2xl shadow-black/60 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
-        <i id="sound-icon" class="fa-solid fa-volume-high text-xl"></i>
-    </button>
-
-    <header class="fixed top-4 inset-x-0 z-40 px-4">
-        <nav class="max-w-7xl mx-auto glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl shadow-black/50">
-            <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blender-orange to-amber-600 flex items-center justify-center shadow-lg shadow-blender-orange/30 group-hover:rotate-12 transition-transform">
-                    <i class="fa-solid fa-cube text-white text-lg"></i>
-                </div>
+    <header>
+        <div class="nav-wrap">
+            <a href="#home" class="brand" onclick="navigateTo('home'); return false;">
+                <div class="brand-box">AK</div>
                 <div>
-                    <span class="font-black text-base sm:text-lg tracking-tight block leading-none text-white">Abdallah Khafagah</span>
-                    <span class="text-[10px] font-mono text-sky-400 tracking-wider uppercase">3D Artist &amp; Producer</span>
+                    <div style="font-weight:800; line-height:1.1;">Abdallah Khafagah</div>
+                    <div class="mono" style="font-size:0.7rem; color:var(--ink-muted);">Blender Reel &middot; Cairo / STEM Egypt</div>
                 </div>
             </a>
 
-            <ul class="hidden md:flex items-center gap-2 text-sm font-semibold text-zinc-300">
-                <li><a href="#home" data-page="home" onclick="navigateTo('home'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-blender-orange">Home</a></li>
-                <li><a href="#story" data-page="story" onclick="navigateTo('story'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-sky-400">Abdallah</a></li>
-                <li><a href="#portfolio" data-page="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-blender-orange">Portfolio</a></li>
-                <li><a href="#contact" data-page="contact" onclick="navigateTo('contact'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-sky-400">Contact</a></li>
-            </ul>
+            <nav aria-label="Primary">
+                <ul>
+                    <li><a href="#home" data-page="home" class="nav-link active" onclick="navigateTo('home'); return false;"><span>01</span>Home</a></li>
+                    <li><a href="#story" data-page="story" class="nav-link" onclick="navigateTo('story'); return false;"><span>02</span>Abdallah</a></li>
+                    <li><a href="#portfolio" data-page="portfolio" class="nav-link" onclick="navigateTo('portfolio'); return false;"><span>03</span>Works</a></li>
+                    <li><a href="#contact" data-page="contact" class="nav-link" onclick="navigateTo('contact'); return false;"><span>04</span>Contact</a></li>
+                </ul>
+            </nav>
 
-            <a href="#contact" onclick="navigateTo('contact'); return false;"
-               class="flex items-center gap-2 bg-gradient-to-r from-blender-orange to-amber-600 hover:from-amber-500 hover:to-blender-orange text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blender-orange/25 active:scale-95 transition-all">
-                <i class="fa-solid fa-paper-plane"></i>
-                <span>Hire Me</span>
-            </a>
-        </nav>
-    </header>
-
-    <!-- Hero Section -->
-    <section id="home" class="page-section relative min-h-screen items-center justify-center pt-32 pb-16 px-6 overflow-visible">
-        <div class="max-w-6xl mx-auto text-center relative z-10 py-10 px-6 rounded-3xl bg-black/35 backdrop-blur-[2px]">
-            <div class="inline-flex items-center gap-3.5 px-7 py-3 rounded-full glass border border-blender-orange/50 text-amber-200 text-base sm:text-xl font-mono font-bold mb-8 shadow-xl shadow-blender-orange/15">
-                <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blender Logo">
-                    <circle cx="17.5" cy="18.5" r="7.5" stroke="#ff6b00" stroke-width="3.2"/>
-                    <circle cx="17.5" cy="18.5" r="3.2" fill="#265787"/>
-                    <path d="M6 14.5 L15.5 10.5 M9.5 21 L14.5 17.8 M11.5 8.5 L17.5 11.5" stroke="#ff6b00" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-                <span>Blender Studio</span>
-            </div>
-
-            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black leading-tight mb-7 tracking-tight flex flex-col items-center gap-2">
-                <span class="text-white">Producer</span>
-                <span class="bg-gradient-to-r from-blender-orange via-amber-400 to-sky-400 bg-clip-text text-transparent">Abdallah Khafagah</span>
-            </h1>
-
-            <p class="text-zinc-400 text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed">
-                3D Artist specializing in photorealistic environments, fluid &amp; explosion simulations, VHS liminal spaces, and cinematic animations.
-            </p>
-
-            <div class="flex flex-wrap items-center justify-center gap-5">
-                <a href="#story" onclick="navigateTo('story'); return false;" class="px-7 py-3.5 rounded-2xl glass border border-sky-400/40 text-sky-300 hover:bg-sky-500/15 font-bold transition-all">
-                    <i class="fa-solid fa-user mr-2"></i>Abdallah
-                </a>
-                <a href="#portfolio" onclick="navigateTo('portfolio'); return false;" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blender-orange to-amber-600 text-white font-bold shadow-xl shadow-blender-orange/25 hover:scale-105 transition-all">
-                    <i class="fa-solid fa-play mr-2"></i>Top 91 Works
-                </a>
+            <div class="nav-actions">
+                <button type="button" id="sticker-toggle-btn" class="btn" onclick="toggleStickers()">Stickers: ON</button>
+                <button type="button" id="sound-toggle-btn" class="btn" onclick="toggleSound()">Click Audio: ON</button>
+                <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact'); return false;">Hire Me</a>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- Abdallah Section -->
-    <section id="story" class="page-section pt-28 pb-12 px-4 relative z-10">
-        <div class="max-w-5xl mx-auto text-center">
-            <h2 class="text-3xl sm:text-4xl font-black text-white mb-6 reveal">Abdallah</h2>
-
-            <div id="story-drawings" class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8 reveal">
-                <div class="glass rounded-3xl p-4 border border-sky-400/35">
-                    <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-950/70 to-black flex items-center justify-center">
-                        <svg viewBox="0 0 240 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="120" cy="115" r="56" fill="#18181b"/>
-                            <path d="M72 120 Q72 185 120 190 Q168 185 168 120 Q168 78 120 78 Q72 78 72 120 Z" fill="#e6b898"/>
-                            <circle cx="102" cy="126" r="5" fill="#18181b"/>
-                            <circle cx="138" cy="126" r="5" fill="#18181b"/>
-                            <ellipse cx="90" cy="142" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
-                            <ellipse cx="150" cy="142" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
-                            <path d="M104 156 Q120 168 136 156" fill="none" stroke="#7c3f34" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M40 280 C55 210 85 195 120 195 C155 195 185 210 200 280 Z" fill="#0284c7"/>
-                        </svg>
-                    </div>
-                    <p class="mt-3 text-sm font-mono font-bold text-sky-300">Young Abdallah</p>
+    <main>
+        <!-- 01: Reel Cover Sheet -->
+        <section id="home" class="page-section active-page">
+            <div class="reel-sheet">
+                <div class="tape-strip"></div>
+                <div class="reel-meta-top">
+                    <span>REEL BINDER // 2026-CAIRO</span>
+                    <span class="studio-sticker stamp-human">MADE BY HUMAN</span>
+                    <span>NO GENERATIVE FILLER</span>
                 </div>
 
-                <div class="glass rounded-3xl p-4 border border-blender-orange/35">
-                    <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-amber-950/60 to-black flex items-center justify-center">
-                        <svg viewBox="0 0 240 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <g fill="#1c1917">
+                <div class="hero-grid">
+                    <div>
+                        <div class="mono" style="font-size:0.8rem; color:var(--slate-blue); margin-top:0.75rem;">
+                            BLENDER CYCLES &amp; EEVEE &middot; HAND-KEYED &amp; CACHED
+                        </div>
+                        <h1>Abdallah<br>Khafagah</h1>
+                        <p class="hero-lead">
+                            3D artist and producer working out of Cairo. I build environments from scratch, cache fluids and explosions until the timing holds, and cut VHS liminal rooms and short films by hand.
+                        </p>
+                        <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+                            <a href="#portfolio" class="btn btn-primary" onclick="navigateTo('portfolio'); return false;">
+                                Open Contact Sheet (<span class="pencil-ring">91</span>)
+                            </a>
+                            <a href="#story" class="btn" onclick="navigateTo('story'); return false;">
+                                Read Liner Notes
+                            </a>
+                        </div>
+                    </div>
+
+                    <aside class="slate-card" aria-label="Production Slate">
+                        <div class="studio-sticker stamp-cycles" style="margin-bottom:0.65rem;">CYCLES PASS</div>
+                        <div class="slate-row"><span>STILLS</span><strong><span class="pencil-ring">75</span> frames</strong></div>
+                        <div class="slate-row"><span>SHOTS</span><strong><span class="pencil-ring">16</span> cuts</strong></div>
+                        <div class="slate-row"><span>KEYFRAMES</span><strong>Manual graph</strong></div>
+                        <div class="slate-row"><span>ORIGIN</span><strong>Cairo / STEM Egypt</strong></div>
+                        <div class="slate-row"><span>SYNTH</span><strong class="studio-sticker stamp-nosynth" style="padding:0.08rem 0.35rem; font-size:0.62rem;">NO SYNTH</strong></div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <div class="torn-rule" aria-hidden="true"></div>
+
+        <!-- 02: About / Liner Notes -->
+        <section id="story" class="page-section">
+            <div class="section-head">
+                <div>
+                    <div class="mono" style="font-size:0.75rem; color:var(--ink-muted);">02 // LINER NOTES</div>
+                    <h2 style="margin:0; font-size:2rem;">Abdallah</h2>
+                </div>
+                <span class="studio-sticker stamp-rough">APPROVED / ROUGH CUT</span>
+            </div>
+
+            <div id="story-drawings" class="liner-grid">
+                <article class="liner-card">
+                    <div class="tape-strip"></div>
+                    <div class="liner-aspect crop-frame" style="background:#ddd6c7;">
+                        <svg viewBox="0 0 240 280" style="width:100%; height:100%;" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="120" cy="115" r="56" fill="#161513"/>
+                            <path d="M72 120 Q72 185 120 190 Q168 185 168 120 Q168 78 120 78 Q72 78 72 120 Z" fill="#e2b494"/>
+                            <circle cx="102" cy="126" r="5" fill="#161513"/>
+                            <circle cx="138" cy="126" r="5" fill="#161513"/>
+                            <path d="M104 156 Q120 168 136 156" fill="none" stroke="#6e382e" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M40 280 C55 210 85 195 120 195 C155 195 185 210 200 280 Z" fill="#274c66"/>
+                        </svg>
+                    </div>
+                    <p class="liner-caption"><strong>Young Abdallah (~2014)</strong> — Pencil margins in math notebooks before I ever saw a viewport.</p>
+                </article>
+
+                <article class="liner-card">
+                    <div class="tape-strip"></div>
+                    <div class="liner-aspect crop-frame" style="background:#d6cfc0;">
+                        <svg viewBox="0 0 240 280" style="width:100%; height:100%;" xmlns="http://www.w3.org/2000/svg">
+                            <g fill="#1b1917">
                                 <circle cx="72" cy="112" r="24"/>
                                 <circle cx="168" cy="112" r="24"/>
                                 <circle cx="95" cy="78" r="26"/>
                                 <circle cx="145" cy="78" r="26"/>
                                 <circle cx="120" cy="70" r="30"/>
                             </g>
-                            <path d="M74 118 Q74 188 120 192 Q166 188 166 118 Q166 80 120 80 Q74 80 74 118 Z" fill="#e6b898"/>
-                            <g fill="rgba(199,210,254,0.22)" stroke="#18181b" stroke-width="4">
-                                <rect x="82" y="122" width="32" height="24" rx="6"/>
-                                <rect x="126" y="122" width="32" height="24" rx="6"/>
+                            <path d="M74 118 Q74 188 120 192 Q166 188 166 118 Q166 80 120 80 Q74 80 74 118 Z" fill="#e2b494"/>
+                            <g fill="rgba(235,230,220,0.35)" stroke="#161513" stroke-width="4">
+                                <rect x="82" y="122" width="32" height="24" rx="4"/>
+                                <rect x="126" y="122" width="32" height="24" rx="4"/>
                             </g>
-                            <line x1="114" y1="132" x2="126" y2="132" stroke="#18181b" stroke-width="4"/>
-                            <circle cx="98" cy="134" r="3" fill="#18181b"/>
-                            <circle cx="142" cy="134" r="3" fill="#18181b"/>
-                            <path d="M105 160 Q120 170 135 160" fill="none" stroke="#7c3f34" stroke-width="3.5" stroke-linecap="round"/>
-                            <path d="M35 280 C50 205 80 192 120 192 C160 192 190 205 205 280 Z" fill="#64748b"/>
-                            <path d="M80 280 L94 195 Q120 212 146 195 L160 280 Z" fill="#4f46e5"/>
+                            <line x1="114" y1="132" x2="126" y2="132" stroke="#161513" stroke-width="4"/>
+                            <path d="M35 280 C50 205 80 192 120 192 C160 192 190 205 205 280 Z" fill="#57534c"/>
+                            <path d="M80 280 L94 195 Q120 212 146 195 L160 280 Z" fill="#c85a17"/>
                         </svg>
                     </div>
-                    <p class="mt-3 text-sm font-mono font-bold text-amber-300">Abdallah Now</p>
+                    <p class="liner-caption"><strong>Abdallah Now (STEM Egypt / Cairo)</strong> — Late-night Cycles test renders, room-tone VHS passes, and disk-full warnings.</p>
+                </article>
+            </div>
+
+            <div style="margin-top:1.5rem;">
+                <button type="button" id="reveal-photos-btn" class="btn btn-primary" onclick="revealRealPhotos()">
+                    Pull Contact Proofs (story/1..4)
+                </button>
+            </div>
+
+            <div id="story-sequence-grid" class="liner-grid hidden">
+                <div class="liner-card" onclick="openStoryLightbox(1)" style="cursor:pointer;">
+                    <div class="liner-aspect crop-frame"><img src="story/1.jpg" alt="Abdallah proof 01" onerror="handleStoryImgFallback(this, 1)"></div>
+                    <div class="liner-caption">PROOF_01 // story/1.jpg</div>
+                </div>
+                <div class="liner-card" onclick="openStoryLightbox(2)" style="cursor:pointer;">
+                    <div class="liner-aspect crop-frame"><img src="story/2.jpg" alt="Abdallah proof 02" onerror="handleStoryImgFallback(this, 2)"></div>
+                    <div class="liner-caption">PROOF_02 // story/2.jpg</div>
+                </div>
+                <div class="liner-card" onclick="openStoryLightbox(3)" style="cursor:pointer;">
+                    <div class="liner-aspect crop-frame"><img src="story/3.jpg" alt="Abdallah proof 03" onerror="handleStoryImgFallback(this, 3)"></div>
+                    <div class="liner-caption">PROOF_03 // story/3.jpg</div>
+                </div>
+                <div class="liner-card" onclick="openStoryLightbox(4)" style="cursor:pointer;">
+                    <div class="liner-aspect crop-frame"><img src="story/4.jpg" alt="Abdallah proof 04" onerror="handleStoryImgFallback(this, 4)"></div>
+                    <div class="liner-caption">PROOF_04 // story/4.jpg</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="torn-rule" aria-hidden="true"></div>
+
+        <!-- 03: Portfolio Contact Sheet -->
+        <section id="portfolio" class="page-section">
+            <div class="section-head">
+                <div>
+                    <div class="mono" style="font-size:0.75rem; color:var(--ink-muted);">03 // CONTACT SHEET</div>
+                    <h2 style="margin:0; font-size:2rem;">Renders, Sims &amp; Cuts</h2>
+                </div>
+                <span class="studio-sticker stamp-human">MADE BY HUMAN</span>
+            </div>
+
+            <div class="toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+                    <button type="button" id="sheet-density-btn" class="btn" onclick="toggleSheetDensity()">Density: Proof Grid</button>
+                    <button type="button" id="wireframe-toggle-btn" class="btn" onclick="toggleWireframePass()">Pass: Beauty</button>
+                </div>
+                <div class="mono" style="color:var(--ink-muted);">
+                    frame ___ / ___ &middot; <span class="pencil-ring">75</span> stills &middot; <span class="pencil-ring">16</span> cuts
                 </div>
             </div>
 
-            <button id="reveal-photos-btn" onclick="revealRealPhotos()"
-                    class="inline-flex flex-col items-center gap-2 px-10 py-5 rounded-3xl glass-strong border border-blender-orange/60 bg-blender-orange/15 hover:bg-blender-orange/30 text-white font-bold shadow-2xl shadow-blender-orange/20 transition-all hover:scale-105 mb-8">
-                <span class="text-sm sm:text-base font-mono tracking-wide">Click to see real photos</span>
-                <i class="fa-solid fa-arrow-down text-3xl text-blender-orange animate-bounce"></i>
-            </button>
-
-            <div id="story-sequence-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                <div onclick="openStoryLightbox(1)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
-                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
-                        <img src="story/1.jpg" alt="Abdallah 01" onerror="handleStoryImgFallback(this, 1)" class="w-full h-full object-cover">
-                    </div>
+            <div id="images-section" style="margin-bottom:2.5rem;">
+                <div class="section-head">
+                    <h3>3D Renders &amp; Stills <span class="mono" style="font-size:0.85rem; color:var(--ink-muted);">[IMG_001–IMG_075]</span></h3>
                 </div>
-                <div onclick="openStoryLightbox(2)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
-                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
-                        <img src="story/2.jpg" alt="Abdallah 02" onerror="handleStoryImgFallback(this, 2)" class="w-full h-full object-cover">
-                    </div>
-                </div>
-                <div onclick="openStoryLightbox(3)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
-                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
-                        <img src="story/3.jpg" alt="Abdallah 03" onerror="handleStoryImgFallback(this, 3)" class="w-full h-full object-cover">
-                    </div>
-                </div>
-                <div onclick="openStoryLightbox(4)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
-                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
-                        <img src="story/4.jpg" alt="Abdallah 04" onerror="handleStoryImgFallback(this, 4)" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Portfolio Section -->
-    <section id="portfolio" class="page-section pt-28 pb-12 px-4 relative z-10">
-        <div class="max-w-7xl mx-auto">
-            <div class="mb-8 reveal">
-                <span class="text-blender-orange font-mono text-xs tracking-widest uppercase block mb-2">// PORTFOLIO</span>
-                <h2 class="text-3xl sm:text-4xl font-black text-white">3D Works &amp; Animations</h2>
-            </div>
-
-            <div id="images-section" class="mb-12">
-                <h3 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
-                    <i class="fa-regular fa-images text-sky-400"></i> 3D Renders &amp; Stills <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 75</span>
-                </h3>
-                <div id="images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                <div id="images-grid" class="images-grid"></div>
             </div>
 
             <div id="videos-section">
-                <h3 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-film text-blender-orange"></i> Videos &amp; Animations <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 16</span>
-                </h3>
-                <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="page-section pt-28 pb-10 px-4 relative z-10">
-        <div class="max-w-4xl mx-auto glass-strong rounded-3xl p-8 sm:p-10 border border-white/10 text-center reveal">
-            <span class="text-sky-400 font-mono text-xs tracking-widest uppercase block mb-2">// CONTACT</span>
-            <h2 class="text-3xl font-black text-white mb-3">Let's Create Something Epic</h2>
-            <p class="text-zinc-400 text-sm mb-6 max-w-xl mx-auto">Available for 3D environments, product renders, VFX simulations, and animated shorts.</p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <a href="mailto:youfindabdallah@gmail.com" class="px-6 py-3 rounded-xl bg-blender-orange hover:bg-amber-500 text-white font-bold transition-all">
-                    <i class="fa-solid fa-envelope mr-2"></i>youfindabdallah@gmail.com
-                </a>
-                <a href="mailto:1723003.abdallah@stemegypt.edu.eg" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-sky-300 font-semibold transition-all border border-sky-400/30">
-                    <i class="fa-solid fa-graduation-cap mr-2"></i>1723003.abdallah@stemegypt.edu.eg
-                </a>
-                <a href="tel:+201125456507" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-emerald-300 font-semibold transition-all border border-emerald-400/30">
-                    <i class="fa-solid fa-phone mr-2"></i>+201125456507
-                </a>
-                <a href="#portfolio" onclick="navigateTo('portfolio'); return false;" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-zinc-200 font-semibold transition-all">
-                    Back to Gallery
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Solidarity Quotes Strip -->
-    <section class="relative z-10 px-4 pb-8 pt-4">
-        <div class="max-w-2xl mx-auto text-center">
-            <div class="flex flex-col items-center gap-2.5 font-mono text-base sm:text-xl font-black tracking-wider">
-                <div class="wave-line inline-flex items-center gap-3 text-emerald-400 min-h-[30px] hover:scale-110 transition-transform duration-300">
-                    <svg class="flag-wave w-7 h-5 rounded-[3px] shadow-md shadow-emerald-500/30 shrink-0" viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-label="Palestine Flag">
-                        <rect width="36" height="8" y="0" fill="#000000"/>
-                        <rect width="36" height="8" y="8" fill="#ffffff"/>
-                        <rect width="36" height="8" y="16" fill="#007a3d"/>
-                        <polygon points="0,0 14,12 0,24" fill="#ce1126"/>
-                    </svg>
-                    <span id="quote-line-1"></span>
+                <div class="section-head">
+                    <h3>Videos &amp; Animations <span class="mono" style="font-size:0.85rem; color:var(--ink-muted);">[CUT_01–CUT_16 · Drive Previews]</span></h3>
                 </div>
-                <div class="wave-line inline-flex items-center gap-3 text-sky-400 min-h-[30px] hover:scale-110 transition-transform duration-300" style="animation-delay: 0.4s;">
-                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Globe">
-                        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/>
-                        <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.6"/>
-                        <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="currentColor" stroke-width="1.6"/>
-                    </svg>
-                    <span id="quote-line-2"></span>
-                </div>
-                <div class="wave-line inline-flex items-center gap-3 text-amber-400 min-h-[30px] hover:scale-110 transition-transform duration-300" style="animation-delay: 0.8s;">
-                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-label="Solidarity Fist">
-                        <path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V10h1V5.5a1.5 1.5 0 0 1 3 0V10h1V6.5a1.5 1.5 0 0 1 3 0V11h.5A2.5 2.5 0 0 1 21 13.5V16a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6v-3.5A1.5 1.5 0 0 1 7 11Z"/>
-                    </svg>
-                    <span id="quote-line-3"></span>
+                <div id="videos-grid" class="videos-grid"></div>
+            </div>
+        </section>
+
+        <div class="torn-rule" aria-hidden="true"></div>
+
+        <!-- 04: Contact -->
+        <section id="contact" class="page-section">
+            <div class="contact-box">
+                <div class="mono" style="font-size:0.75rem; color:var(--slate-blue);">04 // BOOKING &amp; COMMISSIONS</div>
+                <h2 style="margin:0.35rem 0 0.65rem; font-size:2rem;">Direct Desk</h2>
+                <p style="margin:0; color:var(--ink-muted);">
+                    For look-dev passes, environment builds, simulation caches, or short-form direction, send a reference frame and schedule window.
+                </p>
+                <div class="contact-links">
+                    <a href="mailto:youfindabdallah@gmail.com" class="btn btn-primary">youfindabdallah@gmail.com</a>
+                    <a href="mailto:1723003.abdallah@stemegypt.edu.eg" class="btn">1723003.abdallah@stemegypt.edu.eg</a>
+                    <a href="tel:+201125456507" class="btn">+201125456507</a>
+                    <a href="#portfolio" class="btn" onclick="navigateTo('portfolio'); return false;">Back to Contact Sheet</a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <footer class="border-t border-white/5 py-5 px-4 text-center text-zinc-500 text-xs relative z-10">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p>&copy; 2026 <span class="text-white font-semibold">Producer Abdallah Khafagah</span></p>
-            <p class="font-mono">Blender Cycles &middot; Eevee &middot; 3D Portfolio</p>
-        </div>
+        <!-- Colophon Notes -->
+        <section class="colophon-strip" aria-label="Studio Colophon">
+            <span><strong>NOTE 01:</strong> Lighting &amp; shader tests hand-tuned in Blender Cycles/Eevee.</span>
+            <span><strong>NOTE 02:</strong> Large MP4 caches hosted on Drive (/preview) to keep GitHub Pages light.</span>
+            <span><strong>NOTE 03:</strong> Zero synthetic copy or auto-generated filler.</span>
+        </section>
+    </main>
+
+    <footer>
+        <p style="margin:0;">&copy; 2026 <strong>Abdallah Khafagah</strong> &mdash; Hand-built, no generative filler.</p>
+        <p style="margin:0;">Pages: index.html &middot; story/ &middot; images/ &middot; Drive previews</p>
     </footer>
 
     <!-- Lightbox Modal -->
-    <div id="media-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeMediaModal()">
-        <div class="glass-strong rounded-3xl max-w-4xl w-full overflow-hidden border border-white/15 relative" onclick="event.stopPropagation()">
-            <button onclick="closeMediaModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-blender-orange text-white flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div class="bg-black flex items-center justify-center min-h-[280px] max-h-[75vh]">
-                <img id="modal-image" src="" alt="" class="max-h-[75vh] w-full object-contain hidden">
-                <video id="modal-video" src="" controls autoplay loop class="max-h-[75vh] w-full object-contain hidden"></video>
-                <iframe id="modal-iframe" src="" allow="autoplay; fullscreen" class="w-full h-[70vh] border-0 hidden"></iframe>
-            </div>
-            <div class="px-6 py-4 flex items-center justify-between border-t border-white/10">
+    <div id="media-modal" onclick="closeMediaModal()">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-head">
                 <div>
-                    <h4 id="modal-title" class="text-white font-bold"></h4>
-                    <p id="modal-subtitle" class="text-xs font-mono text-zinc-400"></p>
+                    <strong id="modal-title"></strong>
+                    <span id="modal-subtitle" style="margin-left:0.5rem; color:var(--ink-muted);"></span>
                 </div>
-                <button onclick="closeMediaModal()" class="px-4 py-2 rounded-xl glass text-xs font-bold text-white hover:bg-white/10">Close</button>
+                <button type="button" class="btn" style="padding:0.25rem 0.6rem;" onclick="closeMediaModal()">Close [ESC]</button>
+            </div>
+            <div class="modal-stage">
+                <img id="modal-image" src="" alt="" class="hidden">
+                <video id="modal-video" src="" controls autoplay loop class="hidden"></video>
+                <iframe id="modal-iframe" src="" allow="autoplay; fullscreen" class="hidden"></iframe>
+            </div>
+            <div class="modal-foot">
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn" style="padding:0.3rem 0.65rem;" onclick="stepModal(-1)">&larr; Prev Frame</button>
+                    <button type="button" class="btn" style="padding:0.3rem 0.65rem;" onclick="stepModal(1)">Next Frame &rarr;</button>
+                </div>
+                <span id="modal-slate-note">frame ___ / ___</span>
             </div>
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-6 left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="glass-strong border border-blender-orange/40 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
-            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-            <span id="toast-message" class="text-sm font-semibold"></span>
-        </div>
-    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
         const VIDEO_COUNT = 16;
@@ -542,15 +839,18 @@
             16: '1NOwwQXGpDgGax7dWFdn5lW8KBSgbZlgW'
         };
 
+        const ENGINE_PASS = ['CYCLES', 'EEVEE', 'CYCLES', 'VHS/EEVEE'];
+
         let audioCtx = null;
         let soundEnabled = true;
+        let stickersEnabled = true;
+        let wireframePass = false;
         let lastScrollStep = -1;
         let toastTimer = null;
-        let warpCleanupTimer = null;
+        let activeModalState = null;
 
-        function pad2(n) {
-            return String(n).padStart(2, '0');
-        }
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function pad3(n) { return String(n).padStart(3, '0'); }
 
         function getDrivePreviewUrl(slot) {
             const id = (DRIVE_VIDEO_IDS[slot] || '').trim();
@@ -558,68 +858,12 @@
         }
 
         function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-            if (!toast || !toastMessage) return;
-            toastMessage.textContent = message;
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 2600);
-        }
-
-        function applyPageState(pageId) {
-            const validPages = ['home', 'story', 'portfolio', 'contact'];
-            if (!validPages.includes(pageId)) pageId = 'home';
-            validPages.forEach(id => {
-                const sec = document.getElementById(id);
-                if (sec) sec.classList.toggle('active-page', id === pageId);
-            });
-            document.querySelectorAll('.nav-link').forEach(link => {
-                const isActive = link.dataset.page === pageId;
-                link.classList.toggle('bg-white/10', isActive);
-                link.classList.toggle('text-white', isActive);
-                link.classList.toggle('border', isActive);
-                link.classList.toggle('border-white/15', isActive);
-            });
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            playBlockStackSound(2);
-            setTimeout(() => {
-                const activeSec = document.getElementById(pageId);
-                if (activeSec) {
-                    activeSec.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
-                }
-            }, 60);
-        }
-
-        function navigateTo(pageId, instant = false) {
-            const validPages = ['home', 'story', 'portfolio', 'contact'];
-            if (!validPages.includes(pageId)) pageId = 'home';
-            if (instant) {
-                applyPageState(pageId);
-                return;
-            }
-            const overlay = document.getElementById('warp-overlay');
-            if (!overlay) {
-                applyPageState(pageId);
-                return;
-            }
-            if (warpCleanupTimer) clearTimeout(warpCleanupTimer);
-            overlay.classList.remove('arrived', 'pulling', 'active');
-            void overlay.offsetWidth;
-            overlay.classList.add('active', 'pulling');
-            playBlockStackSound(1);
-            setTimeout(() => {
-                applyPageState(pageId);
-                overlay.classList.add('arrived');
-                playBlockStackSound(6);
-            }, 700);
-            warpCleanupTimer = setTimeout(() => {
-                overlay.classList.remove('active', 'pulling', 'arrived');
-            }, 1300);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
         }
 
         function initAudio() {
@@ -632,72 +876,88 @@
             }
         }
 
-        ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
-            window.addEventListener(evt, () => {
-                if (soundEnabled) initAudio();
-            }, { passive: true, once: true });
-        });
+        function playShutterClick(pitch = 1) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(140 * pitch, now);
+                osc.frequency.exponentialRampToValueAtTime(52, now + 0.035);
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.045);
+            } catch (_) {}
+        }
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
-            const icon = document.getElementById('sound-icon');
             const btn = document.getElementById('sound-toggle-btn');
-            if (soundEnabled) {
-                initAudio();
-                if (icon) icon.className = 'fa-solid fa-volume-high text-xl';
-                if (btn) {
-                    btn.classList.add('border-blender-orange', 'text-blender-orange');
-                    btn.classList.remove('border-sky-400/40', 'text-sky-400');
-                }
-                playBlockStackSound(3);
-                showToast('Scroll sound enabled');
-            } else {
-                if (icon) icon.className = 'fa-solid fa-volume-xmark text-xl';
-                if (btn) {
-                    btn.classList.remove('border-blender-orange', 'text-blender-orange');
-                    btn.classList.add('border-sky-400/40', 'text-sky-400');
-                }
-                showToast('Scroll sound muted');
-            }
+            if (btn) btn.textContent = soundEnabled ? 'Click Audio: ON' : 'Click Audio: OFF';
+            if (soundEnabled) playShutterClick(1.2);
+            showToast(soundEnabled ? 'Shutter click enabled' : 'Shutter click muted');
         }
 
-        function playBlockStackSound(step = 0) {
-            if (!soundEnabled || !audioCtx) return;
-            try {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                const freq = 180 + ((step % 8) * 35);
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(freq * 0.65, audioCtx.currentTime + 0.06);
-                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.09);
-            } catch (e) {}
+        function toggleStickers() {
+            stickersEnabled = !stickersEnabled;
+            document.body.classList.toggle('stickers-off', !stickersEnabled);
+            const btn = document.getElementById('sticker-toggle-btn');
+            if (btn) btn.textContent = stickersEnabled ? 'Stickers: ON' : 'Stickers: OFF';
+            playShutterClick(0.95);
+            showToast(stickersEnabled ? 'Physical stamps shown' : 'Physical stamps hidden');
+        }
+
+        function toggleSheetDensity() {
+            const grid = document.getElementById('images-grid');
+            const btn = document.getElementById('sheet-density-btn');
+            if (!grid) return;
+            const compact = grid.classList.toggle('compact-sheet');
+            if (btn) btn.textContent = compact ? 'Density: Contact Sheet' : 'Density: Proof Grid';
+            playShutterClick(1.1);
+        }
+
+        function toggleWireframePass() {
+            wireframePass = !wireframePass;
+            document.querySelectorAll('#images-grid .proof-trigger').forEach(el => {
+                el.classList.toggle('wireframe-mode', wireframePass);
+            });
+            const btn = document.getElementById('wireframe-toggle-btn');
+            if (btn) btn.textContent = wireframePass ? 'Pass: Clay/Edge' : 'Pass: Beauty';
+            playShutterClick(1.3);
+        }
+
+        function navigateTo(pageId) {
+            const pages = ['home', 'story', 'portfolio', 'contact'];
+            if (!pages.includes(pageId)) pageId = 'home';
+            pages.forEach(id => {
+                const sec = document.getElementById(id);
+                if (sec) sec.classList.toggle('active-page', id === pageId);
+            });
+            document.querySelectorAll('.nav-link').forEach(a => {
+                a.classList.toggle('active', a.dataset.page === pageId);
+            });
+            window.scrollTo({ top: 0, behavior: 'auto' });
+            playShutterClick(1.05);
         }
 
         window.addEventListener('scroll', () => {
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
-            const progressBar = document.getElementById('scroll-progress');
-            if (progressBar) progressBar.style.width = pct + '%';
+            const docH = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+            const bar = document.getElementById('ruler-bar');
+            if (bar) bar.style.width = `${pct}%`;
 
-            const leftLine = document.getElementById('side-line-left');
-            const rightLine = document.getElementById('side-line-right');
-            const scrollDelta = window.scrollY * 0.18;
-            if (leftLine) leftLine.style.transform = `translate3d(0, ${scrollDelta}px, 0)`;
-            if (rightLine) rightLine.style.transform = `translate3d(0, ${-scrollDelta}px, 0)`;
-
-            const step = Math.floor(window.scrollY / 220);
+            const step = Math.floor(window.scrollY / 320);
             if (step !== lastScrollStep) {
                 lastScrollStep = step;
-                playBlockStackSound(step);
+                playShutterClick(0.85);
             }
-        });
+        }, { passive: true });
 
         function revealRealPhotos() {
             const drawings = document.getElementById('story-drawings');
@@ -706,7 +966,7 @@
             if (drawings) drawings.classList.add('hidden');
             if (btn) btn.classList.add('hidden');
             if (grid) grid.classList.remove('hidden');
-            playBlockStackSound(5);
+            playShutterClick(1.25);
         }
 
         function buildImgFallbackChain(folder, i) {
@@ -723,244 +983,181 @@
 
         function handleImgFallback(imgEl, folder, i) {
             const candidates = buildImgFallbackChain(folder, i);
-            let idx = Number(imgEl.dataset.fallbackIdx || 0) + 1;
-            if (idx < candidates.length) {
-                imgEl.dataset.fallbackIdx = String(idx);
-                imgEl.src = candidates[idx];
+            const nextIdx = Number(imgEl.dataset.fallbackIdx || 0) + 1;
+            if (nextIdx < candidates.length) {
+                imgEl.dataset.fallbackIdx = String(nextIdx);
+                imgEl.src = candidates[nextIdx];
                 return;
             }
             imgEl.onerror = null;
             if (imgEl.parentElement) {
-                imgEl.parentElement.innerHTML = `<span class="text-xl font-mono font-black text-zinc-700">${pad2(i)}</span>`;
+                imgEl.parentElement.insertAdjacentHTML(
+                    'afterbegin',
+                    `<div class="mono" style="position:absolute; inset:0; display:grid; place-items:center; color:#8b857b; font-weight:700;">MISSING_${pad3(i)}</div>`
+                );
+                imgEl.remove();
             }
         }
 
-        function handleStoryImgFallback(imgEl, i) {
-            handleImgFallback(imgEl, 'story', i);
-        }
-
-        function handleGalleryImgFallback(imgEl, i) {
-            handleImgFallback(imgEl, 'images', i);
-        }
+        function handleStoryImgFallback(imgEl, i) { handleImgFallback(imgEl, 'story', i); }
+        function handleGalleryImgFallback(imgEl, i) { handleImgFallback(imgEl, 'images', i); }
 
         function renderGallery() {
-            const vGrid = document.getElementById('videos-grid');
             const iGrid = document.getElementById('images-grid');
+            const vGrid = document.getElementById('videos-grid');
 
             if (iGrid) {
-                let iHtml = '';
+                let html = '';
                 for (let i = 1; i <= IMAGE_COUNT; i++) {
-                    iHtml += `
-                        <div class="glass rounded-2xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all group">
-                            <div onclick="openMediaModal('image', ${i})"
-                                 class="relative aspect-[4/3] bg-zinc-950/80 flex flex-col items-center justify-center overflow-hidden">
-                                <img src="images/${i}.jpg" alt="Image ${pad2(i)}" onerror="handleGalleryImgFallback(this, ${i})" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-2.5 left-2.5 text-[10px] font-mono bg-black/70 text-sky-400 px-2 py-0.5 rounded-md border border-white/10">${pad2(i)}</span>
+                    const engine = ENGINE_PASS[i % ENGINE_PASS.length];
+                    html += `
+                        <article class="proof-card">
+                            <button type="button" class="proof-trigger crop-frame${wireframePass ? ' wireframe-mode' : ''}" onclick="openMediaModal('image', ${i})">
+                                <img src="images/${i}.jpg" alt="IMG_${pad3(i)}" loading="lazy" onerror="handleGalleryImgFallback(this, ${i})">
+                                <span class="proof-click-layer"><span class="play-slate">INSPECT</span></span>
+                            </button>
+                            <div class="proof-meta">
+                                <span>IMG_${pad3(i)} &middot; ${engine}</span>
+                                <button type="button" class="loupe-btn" onclick="openMediaModal('image', ${i})">LOUPE</button>
                             </div>
-                        </div>
+                        </article>
                     `;
                 }
-                iGrid.innerHTML = iHtml;
+                iGrid.innerHTML = html;
             }
 
             if (vGrid) {
-                let vHtml = '';
+                let html = '';
                 for (let i = 1; i <= VIDEO_COUNT; i++) {
                     const previewUrl = getDrivePreviewUrl(i);
+                    const engine = ENGINE_PASS[i % ENGINE_PASS.length];
                     const mediaHtml = previewUrl
-                        ? `<iframe src="${previewUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen" loading="lazy"></iframe>`
-                        : `<video src="videos/${i}.mp4" muted loop playsinline class="w-full h-full object-cover" onmouseover="this.play()" onmouseout="this.pause()"></video>`;
-                    vHtml += `
-                        <div class="glass rounded-2xl overflow-hidden border border-white/10 hover:border-blender-orange/50 transition-all group">
-                            <div onclick="openMediaModal('video', ${i})"
-                                 class="relative aspect-video bg-zinc-950/80 flex flex-col items-center justify-center overflow-hidden">
+                        ? `<iframe src="${previewUrl}" allow="autoplay; fullscreen" loading="lazy" title="CUT_${pad2(i)}"></iframe>`
+                        : `<video src="videos/${i}.mp4" muted loop playsinline preload="metadata"></video>`;
+                    html += `
+                        <article class="proof-card">
+                            <div class="sprocket-strip" aria-hidden="true"></div>
+                            <div class="proof-trigger crop-frame" onclick="openMediaModal('video', ${i})">
                                 ${mediaHtml}
-                                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                                    <div class="w-12 h-12 rounded-full bg-blender-orange/90 text-white flex items-center justify-center shadow-lg">
-                                        <i class="fa-solid fa-play ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <span class="absolute top-3 left-3 text-[10px] font-mono bg-black/70 text-blender-orange px-2 py-0.5 rounded-md border border-white/10">${pad2(i)}</span>
+                                <span class="proof-click-layer"><span class="play-slate">CUT_${pad2(i)} // OPEN</span></span>
                             </div>
-                        </div>
+                            <div class="proof-meta">
+                                <span>CUT_${pad2(i)} &middot; ${engine}</span>
+                                <span>frame ___ / ___</span>
+                            </div>
+                        </article>
                     `;
                 }
-                vGrid.innerHTML = vHtml;
+                vGrid.innerHTML = html;
             }
         }
 
         function openMediaModal(type, slot) {
+            const modal = document.getElementById('media-modal');
             const img = document.getElementById('modal-image');
             const vid = document.getElementById('modal-video');
             const iframe = document.getElementById('modal-iframe');
+            if (!modal || !img || !vid || !iframe) return;
+
+            activeModalState = { type, slot };
+            playShutterClick(1.15);
 
             if (type === 'video') {
                 img.classList.add('hidden');
                 const previewUrl = getDrivePreviewUrl(slot);
-                if (previewUrl && iframe) {
+                if (previewUrl) {
                     vid.pause();
                     vid.src = '';
                     vid.classList.add('hidden');
                     iframe.src = previewUrl;
                     iframe.classList.remove('hidden');
-                    document.getElementById('modal-subtitle').textContent = `Drive Preview (${DRIVE_VIDEO_IDS[slot]})`;
+                    document.getElementById('modal-subtitle').textContent = `Drive /preview (${DRIVE_VIDEO_IDS[slot]})`;
                 } else {
-                    if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+                    iframe.src = '';
+                    iframe.classList.add('hidden');
                     vid.src = `videos/${slot}.mp4`;
                     vid.classList.remove('hidden');
                     vid.play().catch(() => {});
                     document.getElementById('modal-subtitle').textContent = `videos/${slot}.mp4`;
                 }
-                document.getElementById('modal-title').textContent = `Video ${pad2(slot)}`;
+                document.getElementById('modal-title').textContent = `CUT_${pad2(slot)}`;
+                document.getElementById('modal-slate-note').textContent = `frame ___ / ___ · shot ${slot} of ${VIDEO_COUNT}`;
             } else {
                 vid.pause();
                 vid.src = '';
                 vid.classList.add('hidden');
-                if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+                iframe.src = '';
+                iframe.classList.add('hidden');
                 img.dataset.fallbackIdx = '0';
-                img.onerror = function() { handleGalleryImgFallback(this, slot); };
+                img.onerror = function () { handleGalleryImgFallback(this, slot); };
                 img.src = `images/${slot}.jpg`;
                 img.classList.remove('hidden');
-                document.getElementById('modal-title').textContent = `Image ${pad2(slot)}`;
+                document.getElementById('modal-title').textContent = `IMG_${pad3(slot)}`;
                 document.getElementById('modal-subtitle').textContent = `images/${slot}.jpg`;
+                document.getElementById('modal-slate-note').textContent = `frame ___ / ___ · still ${slot} of ${IMAGE_COUNT}`;
             }
-            document.getElementById('media-modal').classList.add('open');
+
+            modal.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
 
+        function stepModal(delta) {
+            if (!activeModalState) return;
+            const max = activeModalState.type === 'video' ? VIDEO_COUNT : IMAGE_COUNT;
+            let next = activeModalState.slot + delta;
+            if (next < 1) next = max;
+            if (next > max) next = 1;
+            openMediaModal(activeModalState.type, next);
+        }
+
         function openStoryLightbox(slot) {
+            const modal = document.getElementById('media-modal');
             const img = document.getElementById('modal-image');
             const vid = document.getElementById('modal-video');
             const iframe = document.getElementById('modal-iframe');
+            if (!modal || !img || !vid || !iframe) return;
+
+            activeModalState = null;
             vid.pause();
             vid.src = '';
             vid.classList.add('hidden');
-            if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+            iframe.src = '';
+            iframe.classList.add('hidden');
             img.dataset.fallbackIdx = '0';
-            img.onerror = function() { handleStoryImgFallback(this, slot); };
+            img.onerror = function () { handleStoryImgFallback(this, slot); };
             img.src = `story/${slot}.jpg`;
             img.classList.remove('hidden');
-            document.getElementById('modal-title').textContent = `Abdallah ${pad2(slot)}`;
+            document.getElementById('modal-title').textContent = `PROOF_${pad2(slot)}`;
             document.getElementById('modal-subtitle').textContent = `story/${slot}.jpg`;
-            document.getElementById('media-modal').classList.add('open');
+            document.getElementById('modal-slate-note').textContent = `liner note ${slot} of 4`;
+            modal.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
 
         function closeMediaModal() {
             const vid = document.getElementById('modal-video');
-            if (vid) { vid.pause(); vid.src = ''; }
             const iframe = document.getElementById('modal-iframe');
-            if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
             const img = document.getElementById('modal-image');
-            if (img) img.src = '';
             const modal = document.getElementById('media-modal');
+            if (vid) { vid.pause(); vid.src = ''; }
+            if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+            if (img) img.src = '';
             if (modal) modal.classList.remove('open');
+            activeModalState = null;
             document.body.style.overflow = '';
         }
 
-        function initHero3D() {
-            const container = document.getElementById('global-3d-container');
-            if (!container || typeof THREE === 'undefined') return;
-            container.innerHTML = '';
-            const scene = new THREE.Scene();
-            const width = window.innerWidth || 1280;
-            const height = window.innerHeight || 720;
-            const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
-            camera.position.z = 5;
-            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-            renderer.setSize(width, height);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            container.appendChild(renderer.domElement);
-
-            const blenderGroup = new THREE.Group();
-            blenderGroup.position.set(0, -0.25, -2.1);
-            blenderGroup.scale.set(1.22, 1.22, 1.22);
-            const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(1.45, 0.24, 24, 64),
-                new THREE.MeshBasicMaterial({ color: 0xff6b00, wireframe: true, transparent: true, opacity: 0.24 })
-            );
-            ring.position.set(0.25, -0.15, 0);
-            blenderGroup.add(ring);
-
-            const core = new THREE.Mesh(
-                new THREE.SphereGeometry(0.56, 24, 24),
-                new THREE.MeshBasicMaterial({ color: 0x265787, wireframe: true, transparent: true, opacity: 0.28 })
-            );
-            core.position.set(0.25, -0.15, 0);
-            blenderGroup.add(core);
-            scene.add(blenderGroup);
-
-            const ico = new THREE.Mesh(
-                new THREE.IcosahedronGeometry(2.75, 1),
-                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.08 })
-            );
-            ico.position.z = -1.6;
-            scene.add(ico);
-
-            function animate() {
-                requestAnimationFrame(animate);
-                blenderGroup.rotation.y += 0.004;
-                blenderGroup.rotation.x = Math.sin(Date.now() * 0.0007) * 0.22;
-                core.rotation.y -= 0.01;
-                ico.rotation.y -= 0.0015;
-                renderer.render(scene, camera);
-            }
-            animate();
-
-            window.addEventListener('resize', () => {
-                const w = window.innerWidth || 1280;
-                const h = window.innerHeight || 720;
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
-            });
-        }
-
-        function initReveal() {
-            const obs = new IntersectionObserver((entries) => {
-                entries.forEach(e => {
-                    if (e.isIntersecting) e.target.classList.add('active');
-                });
-            }, { threshold: 0.08 });
-            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-        }
-
-        function initQuotesTypewriter() {
-            const lines = [
-                { id: 'quote-line-1', text: 'Free Palestine' },
-                { id: 'quote-line-2', text: 'No One Is Illegal' },
-                { id: 'quote-line-3', text: 'Black Lives Matter' }
-            ];
-            let lineIdx = 0;
-            let charIdx = 0;
-            const cursor = document.createElement('span');
-            cursor.className = 'type-cursor';
-
-            function typeNext() {
-                if (lineIdx >= lines.length) return;
-                const current = lines[lineIdx];
-                const el = document.getElementById(current.id);
-                if (!el) return;
-                if (charIdx <= current.text.length) {
-                    el.textContent = current.text.slice(0, charIdx);
-                    el.appendChild(cursor);
-                    charIdx++;
-                    setTimeout(typeNext, 65);
-                } else {
-                    lineIdx++;
-                    charIdx = 0;
-                    setTimeout(typeNext, 320);
-                }
-            }
-            typeNext();
-        }
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('media-modal');
+            if (!modal || !modal.classList.contains('open')) return;
+            if (e.key === 'Escape') closeMediaModal();
+            if (e.key === 'ArrowLeft') stepModal(-1);
+            if (e.key === 'ArrowRight') stepModal(1);
+        });
 
         window.addEventListener('load', () => {
             renderGallery();
-            initHero3D();
-            initReveal();
-            initQuotesTypewriter();
-            navigateTo('home', true);
+            navigateTo('home');
         });
     </script>
 </body>
