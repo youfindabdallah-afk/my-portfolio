@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producer Abdallah Khafagah — 3D Artist Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        blender: {
+                            orange: '#ff6b00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #warp-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.45) 0%, rgba(56, 189, 248, 0.12) 48%, rgba(255, 107, 0, 0.12) 100%);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.28s ease;
+        }
+        #warp-overlay.active { opacity: 1; }
+        .warp-wave {
+            position: absolute;
+            inset: -45%;
+            border-radius: 9999px;
+            opacity: 0;
+            transform: scale(2.1) rotate(0deg);
+        }
+        .warp-streaks {
+            position: absolute;
+            inset: -30%;
+            border-radius: 9999px;
+            opacity: 0;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(186, 230, 253, 0.22) 0deg 2deg,
+                rgba(255, 107, 0, 0.2) 2deg 7deg,
+                transparent 7deg 13deg,
+                rgba(56, 189, 248, 0.22) 13deg 17deg,
+                transparent 17deg 26deg
+            );
+            -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.25) 0 14%, #000 32% 76%, transparent 100%);
+            mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.25) 0 14%, #000 32% 76%, transparent 100%);
+        }
+        #warp-overlay.pulling .warp-streaks {
+            animation: warpStreaksRush 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #warp-overlay.pulling .warp-wave-1 {
+            background: conic-gradient(from 0deg, rgba(255, 107, 0, 0.34), rgba(186, 230, 253, 0.24), rgba(56, 189, 248, 0.32), rgba(251, 191, 36, 0.24), rgba(255, 107, 0, 0.34));
+            -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 0 24%, #000 42% 68%, transparent 88%);
+            mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 0 24%, #000 42% 68%, transparent 88%);
+            filter: blur(28px);
+            animation: accretionSpinIn 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #warp-overlay.pulling .warp-wave-2 {
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.28) 0%, rgba(56, 189, 248, 0.22) 38%, rgba(255, 107, 0, 0.2) 64%, transparent 84%);
+            filter: blur(34px);
+            animation: photonRingPull 1.95s ease-in-out forwards;
+        }
+        .warp-arrived-text {
+            position: relative;
+            z-index: 2;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #f8fafc;
+            font-size: clamp(1.5rem, 4.5vw, 2.8rem);
+            opacity: 0;
+            transform: scale(0.88) translateY(8px);
+            text-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 0 34px rgba(255, 107, 0, 0.4);
+            transition: opacity 0.25s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #warp-overlay.arrived .warp-arrived-text {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        @keyframes accretionSpinIn {
+            0% { opacity: 0; transform: scale(2.05) rotate(0deg); }
+            40% { opacity: 0.65; transform: scale(1.25) rotate(65deg); }
+            100% { opacity: 0; transform: scale(0.8) rotate(145deg); }
+        }
+        @keyframes photonRingPull {
+            0% { opacity: 0; transform: scale(0.75); }
+            45% { opacity: 0.55; transform: scale(1.18); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+        @keyframes warpStreaksRush {
+            0% { opacity: 0; transform: scale(1.9); }
+            45% { opacity: 0.52; transform: scale(1.12); }
+            100% { opacity: 0; transform: scale(0.65); }
+        }
+
+        :root {
+            --blender-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 32 32'%3E%3Ccircle cx='17' cy='18' r='8' fill='none' stroke='%23ff6b00' stroke-width='3'/%3E%3Ccircle cx='17' cy='18' r='3.5' fill='%23265787'/%3E%3Cpath d='M5 14 L15 10 M9 20 L14 17 M11 8 L17 11' stroke='%23ff6b00' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") 8 8, auto;
+        }
+        *, *::before, *::after, *:hover, *:active, *:focus, a, button, input, select, textarea, label, [onclick] {
+            cursor: var(--blender-cursor) !important;
+        }
+
+        body {
+            background-color: #07070a;
+            color: #f4f4f5;
+            font-family: 'Inter', 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        .wave-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 45% 60% at 0% 35%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 45% 60% at 100% 55%, rgba(255, 107, 0, 0.13) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 45% at 50% 100%, rgba(99, 102, 241, 0.10) 0%, transparent 70%);
+        }
+        .bg-grid {
+            background-color: #07070a;
+            background-attachment: fixed;
+            background-size: 44px 44px;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(255, 107, 0, 0.06), transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+        .glass {
+            background: rgba(16, 16, 22, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-strong {
+            background: rgba(12, 12, 18, 0.90);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #6366f1, #ff6b00);
+            z-index: 60;
+            box-shadow: 0 0 12px rgba(255, 107, 0, 0.6);
+            transition: width 0.08s linear;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .page-section {
+            display: none;
+            background: transparent;
+            animation: pageFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .page-section.active-page { display: block; }
+        #home.page-section.active-page { display: flex; }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #07070a; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff6b00; }
+        .side-scroll-line {
+            position: fixed;
+            top: -100px;
+            bottom: -100px;
+            width: 14px;
+            pointer-events: none;
+            z-index: 25;
+            opacity: 0.85;
+            will-change: transform;
+        }
+        .side-scroll-line-left {
+            left: 8px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='90' viewBox='0 0 14 90'%3E%3Cpath d='M7 0 C12 22.5 2 45 7 67.5 C12 90 7 90 7 90' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: repeat-y;
+            background-size: 14px 90px;
+        }
+        .side-scroll-line-right {
+            right: 8px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='90' viewBox='0 0 14 90'%3E%3Cpath d='M7 0 C2 22.5 12 45 7 67.5 C2 90 7 90 7 90' fill='none' stroke='%23ff6b00' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: repeat-y;
+            background-size: 14px 90px;
+        }
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .type-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1em;
+            background-color: currentColor;
+            margin-left: 4px;
+            vertical-align: -2px;
+            animation: cursorBlink 0.75s steps(1) infinite;
+        }
+        @keyframes flagWave {
+            0%, 100% { transform: perspective(120px) rotateY(-8deg) skewY(-2deg); }
+            50% { transform: perspective(120px) rotateY(10deg) skewY(2deg); }
+        }
+        @keyframes waveFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .flag-wave { animation: flagWave 2.4s ease-in-out infinite; transform-origin: left center; }
+        .wave-line { animation: waveFloat 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-grid min-h-screen relative selection:bg-blender-orange selection:text-white">
+
+    <div id="scroll-progress"></div>
+    <div id="side-line-left" class="side-scroll-line side-scroll-line-left" aria-hidden="true"></div>
+    <div id="side-line-right" class="side-scroll-line side-scroll-line-right" aria-hidden="true"></div>
+    <div id="global-3d-container" class="fixed inset-0 z-[1] opacity-25 pointer-events-none"></div>
+
+    <div id="warp-overlay" aria-hidden="true">
+        <div class="warp-streaks"></div>
+        <div class="warp-wave warp-wave-1"></div>
+        <div class="warp-wave warp-wave-2"></div>
+        <div id="warp-arrived-text" class="warp-arrived-text">Arrived.</div>
+    </div>
+
+    <div class="wave-bg"></div>
+
+    <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Scroll Sound"
+            class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full glass-strong border border-blender-orange text-blender-orange hover:text-white hover:bg-sky-500/20 shadow-2xl shadow-black/60 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+        <i id="sound-icon" class="fa-solid fa-volume-high text-xl"></i>
+    </button>
+
+    <header class="fixed top-4 inset-x-0 z-40 px-4">
+        <nav class="max-w-7xl mx-auto glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl shadow-black/50">
+            <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blender-orange to-amber-600 flex items-center justify-center shadow-lg shadow-blender-orange/30 group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-cube text-white text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-black text-base sm:text-lg tracking-tight block leading-none text-white">Abdallah Khafagah</span>
+                    <span class="text-[10px] font-mono text-sky-400 tracking-wider uppercase">3D Artist &amp; Producer</span>
+                </div>
+            </a>
+
+            <ul class="hidden md:flex items-center gap-2 text-sm font-semibold text-zinc-300">
+                <li><a href="#home" data-page="home" onclick="navigateTo('home'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-blender-orange">Home</a></li>
+                <li><a href="#story" data-page="story" onclick="navigateTo('story'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-sky-400">Abdallah</a></li>
+                <li><a href="#portfolio" data-page="portfolio" onclick="navigateTo('portfolio'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-blender-orange">Portfolio</a></li>
+                <li><a href="#contact" data-page="contact" onclick="navigateTo('contact'); return false;" class="nav-link px-4 py-2 rounded-xl transition-all hover:text-sky-400">Contact</a></li>
+            </ul>
+
+            <a href="#contact" onclick="navigateTo('contact'); return false;"
+               class="flex items-center gap-2 bg-gradient-to-r from-blender-orange to-amber-600 hover:from-amber-500 hover:to-blender-orange text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blender-orange/25 active:scale-95 transition-all">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Hire Me</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="page-section relative min-h-screen items-center justify-center pt-32 pb-16 px-6 overflow-visible">
+        <div class="max-w-6xl mx-auto text-center relative z-10 py-10 px-6 rounded-3xl bg-black/35 backdrop-blur-[2px]">
+            <div class="inline-flex items-center gap-3.5 px-7 py-3 rounded-full glass border border-blender-orange/50 text-amber-200 text-base sm:text-xl font-mono font-bold mb-8 shadow-xl shadow-blender-orange/15">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blender Logo">
+                    <circle cx="17.5" cy="18.5" r="7.5" stroke="#ff6b00" stroke-width="3.2"/>
+                    <circle cx="17.5" cy="18.5" r="3.2" fill="#265787"/>
+                    <path d="M6 14.5 L15.5 10.5 M9.5 21 L14.5 17.8 M11.5 8.5 L17.5 11.5" stroke="#ff6b00" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span>Blender Studio</span>
+            </div>
+
+            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black leading-tight mb-7 tracking-tight flex flex-col items-center gap-2">
+                <span class="text-white">Producer</span>
+                <span class="bg-gradient-to-r from-blender-orange via-amber-400 to-sky-400 bg-clip-text text-transparent">Abdallah Khafagah</span>
+            </h1>
+
+            <p class="text-zinc-400 text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed">
+                3D Artist specializing in photorealistic environments, fluid &amp; explosion simulations, VHS liminal spaces, and cinematic animations.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <a href="#story" onclick="navigateTo('story'); return false;" class="px-7 py-3.5 rounded-2xl glass border border-sky-400/40 text-sky-300 hover:bg-sky-500/15 font-bold transition-all">
+                    <i class="fa-solid fa-user mr-2"></i>Abdallah
+                </a>
+                <a href="#portfolio" onclick="navigateTo('portfolio'); return false;" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blender-orange to-amber-600 text-white font-bold shadow-xl shadow-blender-orange/25 hover:scale-105 transition-all">
+                    <i class="fa-solid fa-play mr-2"></i>Top 88 Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Abdallah Section -->
+    <section id="story" class="page-section pt-28 pb-12 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-3xl sm:text-4xl font-black text-white mb-6 reveal">Abdallah</h2>
+
+            <!-- Drawings (Young & Now) -->
+            <div id="story-drawings" class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8 reveal">
+                <div class="glass rounded-3xl p-4 border border-sky-400/35">
+                    <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-950/70 to-black flex items-center justify-center">
+                        <svg viewBox="0 0 240 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="120" cy="115" r="56" fill="#18181b"/>
+                            <path d="M72 120 Q72 185 120 190 Q168 185 168 120 Q168 78 120 78 Q72 78 72 120 Z" fill="#e6b898"/>
+                            <circle cx="102" cy="126" r="5" fill="#18181b"/>
+                            <circle cx="138" cy="126" r="5" fill="#18181b"/>
+                            <ellipse cx="90" cy="142" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
+                            <ellipse cx="150" cy="142" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
+                            <path d="M104 156 Q120 168 136 156" fill="none" stroke="#7c3f34" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M40 280 C55 210 85 195 120 195 C155 195 185 210 200 280 Z" fill="#0284c7"/>
+                        </svg>
+                    </div>
+                    <p class="mt-3 text-sm font-mono font-bold text-sky-300">Young Abdallah</p>
+                </div>
+
+                <div class="glass rounded-3xl p-4 border border-blender-orange/35">
+                    <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-amber-950/60 to-black flex items-center justify-center">
+                        <svg viewBox="0 0 240 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <g fill="#1c1917">
+                                <circle cx="72" cy="112" r="24"/>
+                                <circle cx="168" cy="112" r="24"/>
+                                <circle cx="95" cy="78" r="26"/>
+                                <circle cx="145" cy="78" r="26"/>
+                                <circle cx="120" cy="70" r="30"/>
+                            </g>
+                            <path d="M74 118 Q74 188 120 192 Q166 188 166 118 Q166 80 120 80 Q74 80 74 118 Z" fill="#e6b898"/>
+                            <g fill="rgba(199,210,254,0.22)" stroke="#18181b" stroke-width="4">
+                                <rect x="82" y="122" width="32" height="24" rx="6"/>
+                                <rect x="126" y="122" width="32" height="24" rx="6"/>
+                            </g>
+                            <line x1="114" y1="132" x2="126" y2="132" stroke="#18181b" stroke-width="4"/>
+                            <circle cx="98" cy="134" r="3" fill="#18181b"/>
+                            <circle cx="142" cy="134" r="3" fill="#18181b"/>
+                            <path d="M105 160 Q120 170 135 160" fill="none" stroke="#7c3f34" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M35 280 C50 205 80 192 120 192 C160 192 190 205 205 280 Z" fill="#64748b"/>
+                            <path d="M80 280 L94 195 Q120 212 146 195 L160 280 Z" fill="#4f46e5"/>
+                        </svg>
+                    </div>
+                    <p class="mt-3 text-sm font-mono font-bold text-amber-300">Abdallah Now</p>
+                </div>
+            </div>
+
+            <!-- Big Arrow Button -->
+            <button id="reveal-photos-btn" onclick="revealRealPhotos()"
+                    class="inline-flex flex-col items-center gap-2 px-10 py-5 rounded-3xl glass-strong border border-blender-orange/60 bg-blender-orange/15 hover:bg-blender-orange/30 text-white font-bold shadow-2xl shadow-blender-orange/20 transition-all hover:scale-105 mb-8">
+                <span class="text-sm sm:text-base font-mono tracking-wide">Click to see real photos</span>
+                <i class="fa-solid fa-arrow-down text-3xl text-blender-orange animate-bounce"></i>
+            </button>
+
+            <!-- Real Photos Grid (Hidden until button is clicked) -->
+            <div id="story-sequence-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div onclick="openStoryLightbox(1)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
+                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
+                        <img src="story/1.jpg" alt="Abdallah 01" onerror="handleStoryImgFallback(this, 1)" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div onclick="openStoryLightbox(2)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
+                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
+                        <img src="story/2.jpg" alt="Abdallah 02" onerror="handleStoryImgFallback(this, 2)" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div onclick="openStoryLightbox(3)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
+                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
+                        <img src="story/3.jpg" alt="Abdallah 03" onerror="handleStoryImgFallback(this, 3)" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div onclick="openStoryLightbox(4)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
+                    <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
+                        <img src="story/4.jpg" alt="Abdallah 04" onerror="handleStoryImgFallback(this, 4)" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="page-section pt-28 pb-12 px-4 relative z-10">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-8 reveal">
+                <span class="text-blender-orange font-mono text-xs tracking-widest uppercase block mb-2">// PORTFOLIO</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-white">3D Works &amp; Animations</h2>
+            </div>
+
+            <div id="images-section" class="mb-12">
+                <h3 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                    <i class="fa-regular fa-images text-sky-400"></i> 3D Renders &amp; Stills <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 75</span>
+                </h3>
+                <div id="images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <div id="videos-section">
+                <h3 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                    <i class="fa-solid fa-film text-blender-orange"></i> Videos &amp; Animations <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 13</span>
+                </h3>
+                <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="page-section pt-28 pb-10 px-4 relative z-10">
+        <div class="max-w-4xl mx-auto glass-strong rounded-3xl p-8 sm:p-10 border border-white/10 text-center reveal">
+            <span class="text-sky-400 font-mono text-xs tracking-widest uppercase block mb-2">// CONTACT</span>
+            <h2 class="text-3xl font-black text-white mb-3">Let's Create Something Epic</h2>
+            <p class="text-zinc-400 text-sm mb-6 max-w-xl mx-auto">Available for 3D environments, product renders, VFX simulations, and animated shorts.</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="mailto:youfindabdallah@gmail.com" class="px-6 py-3 rounded-xl bg-blender-orange hover:bg-amber-500 text-white font-bold transition-all">
+                    <i class="fa-solid fa-envelope mr-2"></i>youfindabdallah@gmail.com
+                </a>
+                <a href="mailto:1723003.abdallah@stemegypt.edu.eg" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-sky-300 font-semibold transition-all border border-sky-400/30">
+                    <i class="fa-solid fa-graduation-cap mr-2"></i>1723003.abdallah@stemegypt.edu.eg
+                </a>
+                <a href="tel:+201125456507" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-emerald-300 font-semibold transition-all border border-emerald-400/30">
+                    <i class="fa-solid fa-phone mr-2"></i>+201125456507
+                </a>
+                <a href="#portfolio" onclick="navigateTo('portfolio'); return false;" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-zinc-200 font-semibold transition-all">
+                    Back to Gallery
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solidarity Quotes Strip -->
+    <section class="relative z-10 px-4 pb-8 pt-4">
+        <div class="max-w-2xl mx-auto text-center">
+            <div class="flex flex-col items-center gap-2.5 font-mono text-base sm:text-xl font-black tracking-wider">
+                <div class="wave-line inline-flex items-center gap-3 text-emerald-400 min-h-[30px] hover:scale-110 transition-transform duration-300">
+                    <svg class="flag-wave w-7 h-5 rounded-[3px] shadow-md shadow-emerald-500/30 shrink-0" viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-label="Palestine Flag">
+                        <rect width="36" height="8" y="0" fill="#000000"/>
+                        <rect width="36" height="8" y="8" fill="#ffffff"/>
+                        <rect width="36" height="8" y="16" fill="#007a3d"/>
+                        <polygon points="0,0 14,12 0,24" fill="#ce1126"/>
+                    </svg>
+                    <span id="quote-line-1"></span>
+                </div>
+                <div class="wave-line inline-flex items-center gap-3 text-sky-400 min-h-[30px] hover:scale-110 transition-transform duration-300" style="animation-delay: 0.4s;">
+                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Globe">
+                        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/>
+                        <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.6"/>
+                        <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <span id="quote-line-2"></span>
+                </div>
+                <div class="wave-line inline-flex items-center gap-3 text-amber-400 min-h-[30px] hover:scale-110 transition-transform duration-300" style="animation-delay: 0.8s;">
+                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-label="Solidarity Fist">
+                        <path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V10h1V5.5a1.5 1.5 0 0 1 3 0V10h1V6.5a1.5 1.5 0 0 1 3 0V11h.5A2.5 2.5 0 0 1 21 13.5V16a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6v-3.5A1.5 1.5 0 0 1 7 11Z"/>
+                    </svg>
+                    <span id="quote-line-3"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-white/5 py-5 px-4 text-center text-zinc-500 text-xs relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>&copy; 2026 <span class="text-white font-semibold">Producer Abdallah Khafagah</span></p>
+            <p class="font-mono">Blender Cycles &middot; Eevee &middot; 3D Portfolio</p>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="media-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeMediaModal()">
+        <div class="glass-strong rounded-3xl max-w-4xl w-full overflow-hidden border border-white/15 relative" onclick="event.stopPropagation()">
+            <button onclick="closeMediaModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-blender-orange text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="bg-black flex items-center justify-center min-h-[280px] max-h-[75vh]">
+                <img id="modal-image" src="" alt="" class="max-h-[75vh] w-full object-contain hidden">
+                <video id="modal-video" src="" controls autoplay loop class="max-h-[75vh] w-full object-contain hidden"></video>
+            </div>
+            <div class="px-6 py-4 flex items-center justify-between border-t border-white/10">
+                <div>
+                    <h4 id="modal-title" class="text-white font-bold"></h4>
+                    <p id="modal-subtitle" class="text-xs font-mono text-zinc-400"></p>
+                </div>
+                <button onclick="closeMediaModal()" class="px-4 py-2 rounded-xl glass text-xs font-bold text-white hover:bg-white/10">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-strong border border-blender-orange/40 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-message" class="text-sm font-semibold"></span>
+        </div>
+    </div>
+
+    <script>
+        const VIDEO_COUNT = 13;
+        const IMAGE_COUNT = 75;
+        let audioCtx = null;
+        let soundEnabled = true;
+        let lastScrollStep = -1;
+        let toastTimer = null;
+        let warpCleanupTimer = null;
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            if (!toast || !toastMessage) return;
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        function applyPageState(pageId) {
+            const validPages = ['home', 'story', 'portfolio', 'contact'];
+            if (!validPages.includes(pageId)) pageId = 'home';
+            validPages.forEach(id => {
+                const sec = document.getElementById(id);
+                if (sec) sec.classList.toggle('active-page', id === pageId);
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const isActive = link.dataset.page === pageId;
+                link.classList.toggle('bg-white/10', isActive);
+                link.classList.toggle('text-white', isActive);
+                link.classList.toggle('border', isActive);
+                link.classList.toggle('border-white/15', isActive);
+            });
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            playBlockStackSound(2);
+            setTimeout(() => {
+                const activeSec = document.getElementById(pageId);
+                if (activeSec) {
+                    activeSec.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+                }
+            }, 60);
+        }
+
+        function navigateTo(pageId, instant = false) {
+            const validPages = ['home', 'story', 'portfolio', 'contact'];
+            if (!validPages.includes(pageId)) pageId = 'home';
+            if (instant) {
+                applyPageState(pageId);
+                return;
+            }
+            const overlay = document.getElementById('warp-overlay');
+            if (!overlay) {
+                applyPageState(pageId);
+                return;
+            }
+            if (warpCleanupTimer) clearTimeout(warpCleanupTimer);
+            overlay.classList.remove('arrived', 'pulling', 'active');
+            void overlay.offsetWidth;
+            overlay.classList.add('active', 'pulling');
+            playBlockStackSound(1);
+            setTimeout(() => {
+                applyPageState(pageId);
+                overlay.classList.add('arrived');
+                playBlockStackSound(6);
+            }, 700);
+            warpCleanupTimer = setTimeout(() => {
+                overlay.classList.remove('active', 'pulling', 'arrived');
+            }, 1300);
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        // Unlock Web Audio automatically on first user interaction
+        ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
+            window.addEventListener(evt, () => {
+                if (soundEnabled) initAudio();
+            }, { passive: true, once: true });
+        });
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('sound-toggle-btn');
+            if (soundEnabled) {
+                initAudio();
+                if (icon) icon.className = 'fa-solid fa-volume-high text-xl';
+                if (btn) {
+                    btn.classList.add('border-blender-orange', 'text-blender-orange');
+                    btn.classList.remove('border-sky-400/40', 'text-sky-400');
+                }
+                playBlockStackSound(3);
+                showToast('Scroll sound enabled');
+            } else {
+                if (icon) icon.className = 'fa-solid fa-volume-xmark text-xl';
+                if (btn) {
+                    btn.classList.remove('border-blender-orange', 'text-blender-orange');
+                    btn.classList.add('border-sky-400/40', 'text-sky-400');
+                }
+                showToast('Scroll sound muted');
+            }
+        }
+
+        function playBlockStackSound(step = 0) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const freq = 180 + ((step % 8) * 35);
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.65, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.09);
+            } catch (e) {}
+        }
+
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            const progressBar = document.getElementById('scroll-progress');
+            if (progressBar) progressBar.style.width = pct + '%';
+
+            const leftLine = document.getElementById('side-line-left');
+            const rightLine = document.getElementById('side-line-right');
+            const scrollDelta = window.scrollY * 0.18;
+            if (leftLine) leftLine.style.transform = `translate3d(0, ${scrollDelta}px, 0)`;
+            if (rightLine) rightLine.style.transform = `translate3d(0, ${-scrollDelta}px, 0)`;
+
+            const step = Math.floor(window.scrollY / 220);
+            if (step !== lastScrollStep) {
+                lastScrollStep = step;
+                playBlockStackSound(step);
+            }
+        });
+
+        function revealRealPhotos() {
+            const drawings = document.getElementById('story-drawings');
+            const btn = document.getElementById('reveal-photos-btn');
+            const grid = document.getElementById('story-sequence-grid');
+            if (drawings) drawings.classList.add('hidden');
+            if (btn) btn.classList.add('hidden');
+            if (grid) grid.classList.remove('hidden');
+            playBlockStackSound(5);
+        }
+
+        function handleStoryImgFallback(imgEl, i) {
+            if (!imgEl.dataset.triedPng) {
+                imgEl.dataset.triedPng = '1';
+                imgEl.src = `story/${i}.png`;
+                return;
+            }
+            if (!imgEl.dataset.triedWebp) {
+                imgEl.dataset.triedWebp = '1';
+                imgEl.src = `story/${i}.webp`;
+                return;
+            }
+            imgEl.onerror = null;
+            if (imgEl.parentElement) {
+                imgEl.parentElement.innerHTML = `<span class="text-xl font-mono font-black text-zinc-700">${pad2(i)}</span>`;
+            }
+        }
+
+        function handleGalleryImgFallback(imgEl, i) {
+            if (!imgEl.dataset.triedPng) {
+                imgEl.dataset.triedPng = '1';
+                imgEl.src = `images/${i}.png`;
+                return;
+            }
+            if (!imgEl.dataset.triedWebp) {
+                imgEl.dataset.triedWebp = '1';
+                imgEl.src = `images/${i}.webp`;
+                return;
+            }
+            imgEl.onerror = null;
+            if (imgEl.parentElement) {
+                imgEl.parentElement.innerHTML = `<span class="text-xl font-mono font-black text-zinc-700">${pad2(i)}</span>`;
+            }
+        }
+
+        function renderGallery() {
+            const vGrid = document.getElementById('videos-grid');
+            const iGrid = document.getElementById('images-grid');
+
+            if (iGrid) {
+                let iHtml = '';
+                for (let i = 1; i <= IMAGE_COUNT; i++) {
+                    iHtml += `
+                        <div class="glass rounded-2xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all group">
+                            <div onclick="openMediaModal('image', ${i})"
+                                 class="relative aspect-[4/3] bg-zinc-950/80 flex flex-col items-center justify-center overflow-hidden">
+                                <img src="images/${i}.jpg" alt="Image ${pad2(i)}" onerror="handleGalleryImgFallback(this, ${i})" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <span class="absolute top-2.5 left-2.5 text-[10px] font-mono bg-black/70 text-sky-400 px-2 py-0.5 rounded-md border border-white/10">${pad2(i)}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                iGrid.innerHTML = iHtml;
+            }
+
+            if (vGrid) {
+                let vHtml = '';
+                for (let i = 1; i <= VIDEO_COUNT; i++) {
+                    vHtml += `
+                        <div class="glass rounded-2xl overflow-hidden border border-white/10 hover:border-blender-orange/50 transition-all group">
+                            <div onclick="openMediaModal('video', ${i})"
+                                 class="relative aspect-video bg-zinc-950/80 flex flex-col items-center justify-center overflow-hidden">
+                                <video src="videos/${i}.mp4" muted loop playsinline class="w-full h-full object-cover" onmouseover="this.play()" onmouseout="this.pause()"></video>
+                                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-blender-orange/90 text-white flex items-center justify-center shadow-lg">
+                                        <i class="fa-solid fa-play ml-0.5"></i>
+                                    </div>
+                                </div>
+                                <span class="absolute top-3 left-3 text-[10px] font-mono bg-black/70 text-blender-orange px-2 py-0.5 rounded-md border border-white/10">${pad2(i)}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                vGrid.innerHTML = vHtml;
+            }
+        }
+
+        function openMediaModal(type, slot) {
+            const img = document.getElementById('modal-image');
+            const vid = document.getElementById('modal-video');
+            if (type === 'video') {
+                img.classList.add('hidden');
+                vid.src = `videos/${slot}.mp4`;
+                vid.classList.remove('hidden');
+                vid.play().catch(() => {});
+                document.getElementById('modal-title').textContent = `Video ${pad2(slot)}`;
+                document.getElementById('modal-subtitle').textContent = `videos/${slot}.mp4`;
+            } else {
+                vid.pause();
+                vid.src = '';
+                vid.classList.add('hidden');
+                img.src = `images/${slot}.jpg`;
+                img.classList.remove('hidden');
+                document.getElementById('modal-title').textContent = `Image ${pad2(slot)}`;
+                document.getElementById('modal-subtitle').textContent = `images/${slot}.jpg`;
+            }
+            document.getElementById('media-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openStoryLightbox(slot) {
+            const img = document.getElementById('modal-image');
+            const vid = document.getElementById('modal-video');
+            vid.pause();
+            vid.src = '';
+            vid.classList.add('hidden');
+            img.src = `story/${slot}.jpg`;
+            img.classList.remove('hidden');
+            document.getElementById('modal-title').textContent = `Abdallah ${pad2(slot)}`;
+            document.getElementById('modal-subtitle').textContent = `story/${slot}.jpg`;
+            document.getElementById('media-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMediaModal() {
+            const vid = document.getElementById('modal-video');
+            if (vid) { vid.pause(); vid.src = ''; }
+            const img = document.getElementById('modal-image');
+            if (img) img.src = '';
+            const modal = document.getElementById('media-modal');
+            if (modal) modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function initHero3D() {
+            const container = document.getElementById('global-3d-container');
+            if (!container || typeof THREE === 'undefined') return;
+            container.innerHTML = '';
+            const scene = new THREE.Scene();
+            const width = window.innerWidth || 1280;
+            const height = window.innerHeight || 720;
+            const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            camera.position.z = 5;
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const blenderGroup = new THREE.Group();
+            blenderGroup.position.set(0, -0.25, -2.1);
+            blenderGroup.scale.set(1.22, 1.22, 1.22);
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(1.45, 0.24, 24, 64),
+                new THREE.MeshBasicMaterial({ color: 0xff6b00, wireframe: true, transparent: true, opacity: 0.24 })
+            );
+            ring.position.set(0.25, -0.15, 0);
+            blenderGroup.add(ring);
+
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(0.56, 24, 24),
+                new THREE.MeshBasicMaterial({ color: 0x265787, wireframe: true, transparent: true, opacity: 0.28 })
+            );
+            core.position.set(0.25, -0.15, 0);
+            blenderGroup.add(core);
+            scene.add(blenderGroup);
+
+            const ico = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(2.75, 1),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.08 })
+            );
+            ico.position.z = -1.6;
+            scene.add(ico);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                blenderGroup.rotation.y += 0.004;
+                blenderGroup.rotation.x = Math.sin(Date.now() * 0.0007) * 0.22;
+                core.rotation.y -= 0.01;
+                ico.rotation.y -= 0.0015;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                const w = window.innerWidth || 1280;
+                const h = window.innerHeight || 720;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+
+        function initReveal() {
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) e.target.classList.add('active');
+                });
+            }, { threshold: 0.08 });
+            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+        }
+
+        function initQuotesTypewriter() {
+            const lines = [
+                { id: 'quote-line-1', text: 'Free Palestine' },
+                { id: 'quote-line-2', text: 'No One Is Illegal' },
+                { id: 'quote-line-3', text: 'Black Lives Matter' }
+            ];
+            let lineIdx = 0;
+            let charIdx = 0;
+            const cursor = document.createElement('span');
+            cursor.className = 'type-cursor';
+
+            function typeNext() {
+                if (lineIdx >= lines.length) return;
+                const current = lines[lineIdx];
+                const el = document.getElementById(current.id);
+                if (!el) return;
+                if (charIdx <= current.text.length) {
+                    el.textContent = current.text.slice(0, charIdx);
+                    el.appendChild(cursor);
+                    charIdx++;
+                    setTimeout(typeNext, 65);
+                } else {
+                    lineIdx++;
+                    charIdx = 0;
+                    setTimeout(typeNext, 320);
+                }
+            }
+            typeNext();
+        }
+
+        window.addEventListener('load', () => {
+            renderGallery();
+            initHero3D();
+            initReveal();
+            initQuotesTypewriter();
+            navigateTo('home', true);
+        });
+    </script>
+</body>
+</html>
