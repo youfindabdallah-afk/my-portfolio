@@ -434,23 +434,74 @@
             color: var(--ink);
         }
 
-        /* Expanded CTA buttons filling the space beneath */
+        /* Egyptian Cartouche / Stele CTA Buttons */
         .hero-cta-row {
             display: grid;
-            grid-template-columns: 1.25fr 0.85fr;
-            gap: 0.9rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
             flex: 1;
-            min-height: 112px;
+            min-height: 124px;
             margin-top: 0.35rem;
         }
-        @media (max-width: 600px) { .hero-cta-row { grid-template-columns: 1fr; min-height: 96px; } }
-        .hero-cta-btn {
+        @media (max-width: 600px) { .hero-cta-row { grid-template-columns: 1fr; min-height: 104px; } }
+
+        .pharaoh-cta {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             height: 100%;
-            min-height: 96px;
-            font-size: 1.15rem;
+            min-height: 104px;
+            padding: 1.25rem 1.5rem;
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+            font-weight: 800;
             letter-spacing: 0.04em;
-            padding: 1.15rem 1.4rem;
+            color: var(--ink);
+            background:
+                linear-gradient(155deg, rgba(236, 220, 183, 0.95), rgba(203, 184, 141, 0.92));
+            border: 2.5px solid var(--ink);
+            box-shadow:
+                inset 0 0 0 3px var(--gold),
+                inset 0 0 0 5px var(--nile);
+            clip-path: polygon(
+                18px 0%, calc(100% - 18px) 0%,
+                100% 18px, 100% calc(100% - 18px),
+                calc(100% - 18px) 100%, 18px 100%,
+                0% calc(100% - 18px), 0% 18px
+            );
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
+        .pharaoh-cta::before,
+        .pharaoh-cta::after {
+            content: "𓏞";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--font-hiero);
+            font-size: 1.25rem;
+            color: var(--gold);
+            opacity: 0.85;
+        }
+        .pharaoh-cta::before { left: 14px; }
+        .pharaoh-cta::after { right: 14px; }
+        .pharaoh-cta-primary {
+            background: linear-gradient(155deg, #d8681c, #a9470b);
+            color: #fff6e5;
+            box-shadow:
+                inset 0 0 0 3px #f0c45a,
+                inset 0 0 0 5px var(--ink);
+        }
+        .pharaoh-cta-primary::before,
+        .pharaoh-cta-primary::after { color: #f6d57c; }
+        .pharaoh-cta:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                inset 0 0 0 3px var(--amber),
+                inset 0 0 0 5px var(--ink);
+        }
+        .pharaoh-cta:active { animation: pharaohShake 0.25s steps(3, end); }
 
         .slate-title {
             font-family: var(--font-slate);
@@ -518,7 +569,6 @@
         }
         .pyr-float { animation: pyramidFloat 4.2s ease-in-out infinite; transform-origin: center bottom; }
 
-        /* Abdallah Section: 2 cards only, clean footer without file path */
         .real-photos-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -546,7 +596,6 @@
             font-size: 1.02rem;
         }
 
-        /* Portfolio */
         .toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -824,10 +873,10 @@
                             </p>
                         </div>
                         <div class="hero-cta-row">
-                            <a href="#portfolio" class="btn btn-primary hero-cta-btn" onclick="navigateTo('portfolio'); return false;">
-                                Open Works (<span class="pencil-ring">91</span>)
+                            <a href="#portfolio" class="pharaoh-cta pharaoh-cta-primary" onclick="navigateTo('portfolio'); return false;">
+                                Works
                             </a>
-                            <a href="#story" class="btn hero-cta-btn" onclick="navigateTo('story'); return false;">
+                            <a href="#story" class="pharaoh-cta" onclick="navigateTo('story'); return false;">
                                 See Abdallah
                             </a>
                         </div>
