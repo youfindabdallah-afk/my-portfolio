@@ -320,7 +320,7 @@
                     <i class="fa-solid fa-user mr-2"></i>Abdallah
                 </a>
                 <a href="#portfolio" onclick="navigateTo('portfolio'); return false;" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blender-orange to-amber-600 text-white font-bold shadow-xl shadow-blender-orange/25 hover:scale-105 transition-all">
-                    <i class="fa-solid fa-play mr-2"></i>Top 88 Works
+                    <i class="fa-solid fa-play mr-2"></i>Top 91 Works
                 </a>
             </div>
         </div>
@@ -331,7 +331,6 @@
         <div class="max-w-5xl mx-auto text-center">
             <h2 class="text-3xl sm:text-4xl font-black text-white mb-6 reveal">Abdallah</h2>
 
-            <!-- Drawings (Young & Now) -->
             <div id="story-drawings" class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8 reveal">
                 <div class="glass rounded-3xl p-4 border border-sky-400/35">
                     <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-950/70 to-black flex items-center justify-center">
@@ -376,14 +375,12 @@
                 </div>
             </div>
 
-            <!-- Big Arrow Button -->
             <button id="reveal-photos-btn" onclick="revealRealPhotos()"
                     class="inline-flex flex-col items-center gap-2 px-10 py-5 rounded-3xl glass-strong border border-blender-orange/60 bg-blender-orange/15 hover:bg-blender-orange/30 text-white font-bold shadow-2xl shadow-blender-orange/20 transition-all hover:scale-105 mb-8">
                 <span class="text-sm sm:text-base font-mono tracking-wide">Click to see real photos</span>
                 <i class="fa-solid fa-arrow-down text-3xl text-blender-orange animate-bounce"></i>
             </button>
 
-            <!-- Real Photos Grid (Hidden until button is clicked) -->
             <div id="story-sequence-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 <div onclick="openStoryLightbox(1)" class="glass rounded-3xl overflow-hidden border border-white/10 hover:border-sky-400/50 transition-all">
                     <div class="aspect-[4/5] bg-zinc-950/90 flex items-center justify-center overflow-hidden">
@@ -426,7 +423,7 @@
 
             <div id="videos-section">
                 <h3 class="text-lg font-bold text-white mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-film text-blender-orange"></i> Videos &amp; Animations <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 13</span>
+                    <i class="fa-solid fa-film text-blender-orange"></i> Videos &amp; Animations <span class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-lg">Top 16</span>
                 </h3>
                 <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
@@ -503,6 +500,7 @@
             <div class="bg-black flex items-center justify-center min-h-[280px] max-h-[75vh]">
                 <img id="modal-image" src="" alt="" class="max-h-[75vh] w-full object-contain hidden">
                 <video id="modal-video" src="" controls autoplay loop class="max-h-[75vh] w-full object-contain hidden"></video>
+                <iframe id="modal-iframe" src="" allow="autoplay; fullscreen" class="w-full h-[70vh] border-0 hidden"></iframe>
             </div>
             <div class="px-6 py-4 flex items-center justify-between border-t border-white/10">
                 <div>
@@ -522,8 +520,28 @@
     </div>
 
     <script>
-        const VIDEO_COUNT = 13;
+        const VIDEO_COUNT = 16;
         const IMAGE_COUNT = 75;
+
+        const DRIVE_VIDEO_IDS = {
+            1: '1ZfjuXooDLXySKq5jTJFRlYMLjS-NNc7F',
+            2: '17lYCbZ21VKUdc2fUPnOgCjjEZn6EHdpD',
+            3: '1v98rEIsH8auzQhcEY3CMwP0mufrixQcK',
+            4: '1OTCVxhUUjdtYr3xL6IreQpwfh9GihG9v',
+            5: '1veXIDCKgpg-tkWLvyRdE7aiQXiZWE_4r',
+            6: '1eYqYUmTxXgj1Ls_hI-fmE6Zt66Wvkqw0',
+            7: '16F2EO-Q2FQCSFwzQZk4WA3m-_qqXs969',
+            8: '1dywWrwXnWJ2AOg0oDDH4zklXKdTxlpHt',
+            9: '1E1Tk7DTDZdRWD70Qr7eBwJAQPhXy0ZFN',
+            10: '1CPm6FYFbOwv0bq8A5ha4fpHOtUPTZy9t',
+            11: '14ZahLo9LScVs4L5bX6BDmnmm-HdQv98-',
+            12: '1UlhGNM_eK_0wTd1jUeSsVCDG_tgIPIC1',
+            13: '16ScrVIF_spCB9TaP_E1qncGDnrGnnWgi',
+            14: '1OJ7IYz6jmQ1ZQ0wRtpUb-o2PkscFZ69C',
+            15: '1L_705HCLCq9uKEdPMiXli8rlDLv_pCCv',
+            16: '1NOwwQXGpDgGax7dWFdn5lW8KBSgbZlgW'
+        };
+
         let audioCtx = null;
         let soundEnabled = true;
         let lastScrollStep = -1;
@@ -532,6 +550,11 @@
 
         function pad2(n) {
             return String(n).padStart(2, '0');
+        }
+
+        function getDrivePreviewUrl(slot) {
+            const id = (DRIVE_VIDEO_IDS[slot] || '').trim();
+            return id ? `https://drive.google.com/file/d/${id}/preview` : '';
         }
 
         function showToast(message) {
@@ -609,7 +632,6 @@
             }
         }
 
-        // Unlock Web Audio automatically on first user interaction
         ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
             window.addEventListener(evt, () => {
                 if (soundEnabled) initAudio();
@@ -687,15 +709,24 @@
             playBlockStackSound(5);
         }
 
-        function handleStoryImgFallback(imgEl, i) {
-            if (!imgEl.dataset.triedPng) {
-                imgEl.dataset.triedPng = '1';
-                imgEl.src = `story/${i}.png`;
-                return;
-            }
-            if (!imgEl.dataset.triedWebp) {
-                imgEl.dataset.triedWebp = '1';
-                imgEl.src = `story/${i}.webp`;
+        function buildImgFallbackChain(folder, i) {
+            return [
+                `${folder}/${i}.jpg`,
+                `${folder}/${i}.png`,
+                `${folder}/${i}.webp`,
+                `${folder}/${i}.jpeg`,
+                `${folder}/${i}.JPG`,
+                `${folder}/${i}.PNG`,
+                `${folder}/${i}.WEBP`
+            ];
+        }
+
+        function handleImgFallback(imgEl, folder, i) {
+            const candidates = buildImgFallbackChain(folder, i);
+            let idx = Number(imgEl.dataset.fallbackIdx || 0) + 1;
+            if (idx < candidates.length) {
+                imgEl.dataset.fallbackIdx = String(idx);
+                imgEl.src = candidates[idx];
                 return;
             }
             imgEl.onerror = null;
@@ -704,21 +735,12 @@
             }
         }
 
+        function handleStoryImgFallback(imgEl, i) {
+            handleImgFallback(imgEl, 'story', i);
+        }
+
         function handleGalleryImgFallback(imgEl, i) {
-            if (!imgEl.dataset.triedPng) {
-                imgEl.dataset.triedPng = '1';
-                imgEl.src = `images/${i}.png`;
-                return;
-            }
-            if (!imgEl.dataset.triedWebp) {
-                imgEl.dataset.triedWebp = '1';
-                imgEl.src = `images/${i}.webp`;
-                return;
-            }
-            imgEl.onerror = null;
-            if (imgEl.parentElement) {
-                imgEl.parentElement.innerHTML = `<span class="text-xl font-mono font-black text-zinc-700">${pad2(i)}</span>`;
-            }
+            handleImgFallback(imgEl, 'images', i);
         }
 
         function renderGallery() {
@@ -744,11 +766,15 @@
             if (vGrid) {
                 let vHtml = '';
                 for (let i = 1; i <= VIDEO_COUNT; i++) {
+                    const previewUrl = getDrivePreviewUrl(i);
+                    const mediaHtml = previewUrl
+                        ? `<iframe src="${previewUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen" loading="lazy"></iframe>`
+                        : `<video src="videos/${i}.mp4" muted loop playsinline class="w-full h-full object-cover" onmouseover="this.play()" onmouseout="this.pause()"></video>`;
                     vHtml += `
                         <div class="glass rounded-2xl overflow-hidden border border-white/10 hover:border-blender-orange/50 transition-all group">
                             <div onclick="openMediaModal('video', ${i})"
                                  class="relative aspect-video bg-zinc-950/80 flex flex-col items-center justify-center overflow-hidden">
-                                <video src="videos/${i}.mp4" muted loop playsinline class="w-full h-full object-cover" onmouseover="this.play()" onmouseout="this.pause()"></video>
+                                ${mediaHtml}
                                 <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                                     <div class="w-12 h-12 rounded-full bg-blender-orange/90 text-white flex items-center justify-center shadow-lg">
                                         <i class="fa-solid fa-play ml-0.5"></i>
@@ -766,17 +792,33 @@
         function openMediaModal(type, slot) {
             const img = document.getElementById('modal-image');
             const vid = document.getElementById('modal-video');
+            const iframe = document.getElementById('modal-iframe');
+
             if (type === 'video') {
                 img.classList.add('hidden');
-                vid.src = `videos/${slot}.mp4`;
-                vid.classList.remove('hidden');
-                vid.play().catch(() => {});
+                const previewUrl = getDrivePreviewUrl(slot);
+                if (previewUrl && iframe) {
+                    vid.pause();
+                    vid.src = '';
+                    vid.classList.add('hidden');
+                    iframe.src = previewUrl;
+                    iframe.classList.remove('hidden');
+                    document.getElementById('modal-subtitle').textContent = `Drive Preview (${DRIVE_VIDEO_IDS[slot]})`;
+                } else {
+                    if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+                    vid.src = `videos/${slot}.mp4`;
+                    vid.classList.remove('hidden');
+                    vid.play().catch(() => {});
+                    document.getElementById('modal-subtitle').textContent = `videos/${slot}.mp4`;
+                }
                 document.getElementById('modal-title').textContent = `Video ${pad2(slot)}`;
-                document.getElementById('modal-subtitle').textContent = `videos/${slot}.mp4`;
             } else {
                 vid.pause();
                 vid.src = '';
                 vid.classList.add('hidden');
+                if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+                img.dataset.fallbackIdx = '0';
+                img.onerror = function() { handleGalleryImgFallback(this, slot); };
                 img.src = `images/${slot}.jpg`;
                 img.classList.remove('hidden');
                 document.getElementById('modal-title').textContent = `Image ${pad2(slot)}`;
@@ -789,9 +831,13 @@
         function openStoryLightbox(slot) {
             const img = document.getElementById('modal-image');
             const vid = document.getElementById('modal-video');
+            const iframe = document.getElementById('modal-iframe');
             vid.pause();
             vid.src = '';
             vid.classList.add('hidden');
+            if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+            img.dataset.fallbackIdx = '0';
+            img.onerror = function() { handleStoryImgFallback(this, slot); };
             img.src = `story/${slot}.jpg`;
             img.classList.remove('hidden');
             document.getElementById('modal-title').textContent = `Abdallah ${pad2(slot)}`;
@@ -803,6 +849,8 @@
         function closeMediaModal() {
             const vid = document.getElementById('modal-video');
             if (vid) { vid.pause(); vid.src = ''; }
+            const iframe = document.getElementById('modal-iframe');
+            if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
             const img = document.getElementById('modal-image');
             if (img) img.src = '';
             const modal = document.getElementById('media-modal');
