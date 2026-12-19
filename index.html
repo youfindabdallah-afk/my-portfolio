@@ -434,7 +434,6 @@
             color: var(--ink);
         }
 
-        /* Egyptian Cartouche / Stele CTA Buttons */
         .hero-cta-row {
             display: grid;
             grid-template-columns: 1.15fr 0.85fr;
@@ -964,7 +963,7 @@
             <div class="real-photos-grid">
                 <div class="photo-frame-card" onclick="openStoryLightbox(1)">
                     <div class="tape-strip"></div>
-                    <div class="aspect-box crop-frame"><img src="story/1.jpg" alt="Young Abdallah" onerror="handleStoryImgFallback(this, 1)"></div>
+                    <div class="aspect-box crop-frame"><img id="story-img-1" src="story/1.jpeg" alt="Young Abdallah" onerror="handleStoryImgFallback(this, 1)"></div>
                     <div class="photo-footer-row">
                         <strong>Young Abdallah</strong>
                         <span class="eg-flag-wrap"></span>
@@ -973,7 +972,7 @@
 
                 <div class="photo-frame-card" onclick="openStoryLightbox(2)">
                     <div class="tape-strip"></div>
-                    <div class="aspect-box crop-frame"><img src="story/2.jpg" alt="Abdallah Now" onerror="handleStoryImgFallback(this, 2)"></div>
+                    <div class="aspect-box crop-frame"><img id="story-img-2" src="story/2.jpg" alt="Abdallah Now" onerror="handleStoryImgFallback(this, 2)"></div>
                     <div class="photo-footer-row">
                         <strong>Abdallah Now</strong>
                         <span class="us-flag-wrap"></span>
@@ -1354,6 +1353,19 @@
             playTap(225);
         }
 
+        function retryStoryImages() {
+            const s1 = document.getElementById('story-img-1');
+            const s2 = document.getElementById('story-img-2');
+            if (s1 && (!s1.complete || s1.naturalWidth === 0)) {
+                s1.dataset.fallbackIdx = '0';
+                s1.src = 'story/1.jpeg';
+            }
+            if (s2 && (!s2.complete || s2.naturalWidth === 0)) {
+                s2.dataset.fallbackIdx = '0';
+                s2.src = 'story/2.jpg';
+            }
+        }
+
         function navigateTo(pageId) {
             const pages = ['home', 'story', 'portfolio', 'contact'];
             if (!pages.includes(pageId)) pageId = 'home';
@@ -1371,6 +1383,8 @@
             if (propCluster) propCluster.classList.toggle('hidden', !isHome);
             if (hieroLine) hieroLine.classList.toggle('hidden', !isHome);
 
+            if (pageId === 'story') retryStoryImages();
+
             renderFriezeForPage(pageId);
             window.scrollTo({ top: 0, behavior: 'auto' });
             playTap(155);
@@ -1384,12 +1398,25 @@
         }, { passive: true });
 
         function buildImgFallbackChain(folder, i) {
+            if (folder === 'story' && i === 1) {
+                return [
+                    'story/1.jpeg',
+                    'story/1.jpg',
+                    'story/1.png',
+                    'story/1.webp',
+                    'story/1.JPEG',
+                    'story/1.JPG',
+                    'story/1.PNG',
+                    'story/1.WEBP'
+                ];
+            }
             return [
                 `${folder}/${i}.jpg`,
+                `${folder}/${i}.jpeg`,
                 `${folder}/${i}.png`,
                 `${folder}/${i}.webp`,
-                `${folder}/${i}.jpeg`,
                 `${folder}/${i}.JPG`,
+                `${folder}/${i}.JPEG`,
                 `${folder}/${i}.PNG`,
                 `${folder}/${i}.WEBP`
             ];
@@ -1404,12 +1431,11 @@
                 return;
             }
             imgEl.onerror = null;
-            if (imgEl.parentElement) {
+            if (imgEl.parentElement && !imgEl.parentElement.querySelector('.img-fallback-label')) {
                 imgEl.parentElement.insertAdjacentHTML(
                     'afterbegin',
-                    `<div class="mono" style="position:absolute; inset:0; display:grid; place-items:center; color:#8b857b; font-weight:700;">#${pad3(i)}</div>`
+                    `<div class="img-fallback-label mono" style="position:absolute; inset:0; display:grid; place-items:center; color:#8b857b; font-weight:700;">#${pad3(i)}</div>`
                 );
-                imgEl.remove();
             }
         }
 
@@ -1529,7 +1555,7 @@
             iframe.src = ''; iframe.classList.add('hidden');
             img.dataset.fallbackIdx = '0';
             img.onerror = function () { handleStoryImgFallback(this, slot); };
-            img.src = `story/${slot}.jpg`;
+            img.src = slot === 1 ? 'story/1.jpeg' : `story/${slot}.jpg`;
             img.classList.remove('hidden');
             document.getElementById('modal-title').textContent = `PHOTO_${pad2(slot)}`;
             document.getElementById('modal-subtitle').textContent = slot === 1 ? 'Young Abdallah' : 'Abdallah Now';
