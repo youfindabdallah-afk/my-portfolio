@@ -437,30 +437,33 @@
         /* Egyptian Cartouche / Stele CTA Buttons */
         .hero-cta-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.15fr 0.85fr;
             gap: 1rem;
             flex: 1;
-            min-height: 124px;
+            min-height: 126px;
             margin-top: 0.35rem;
         }
-        @media (max-width: 600px) { .hero-cta-row { grid-template-columns: 1fr; min-height: 104px; } }
+        @media (max-width: 640px) { .hero-cta-row { grid-template-columns: 1fr; min-height: 108px; } }
 
         .pharaoh-cta {
             position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 0.25rem;
             height: 100%;
-            min-height: 104px;
-            padding: 1.25rem 1.5rem;
+            min-height: 108px;
+            padding: 1.15rem 3.1rem;
             text-decoration: none;
+            text-align: center;
             font-family: var(--font-display);
-            font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+            font-size: clamp(1.35rem, 2.2vw, 1.95rem);
             font-weight: 800;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
+            line-height: 1.12;
             color: var(--ink);
-            background:
-                linear-gradient(155deg, rgba(236, 220, 183, 0.95), rgba(203, 184, 141, 0.92));
+            background: linear-gradient(155deg, rgba(236, 220, 183, 0.95), rgba(203, 184, 141, 0.92));
             border: 2.5px solid var(--ink);
             box-shadow:
                 inset 0 0 0 3px var(--gold),
@@ -473,6 +476,13 @@
             );
             transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
+        .pharaoh-cta-sub {
+            font-family: var(--font-slate);
+            font-size: 0.96rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            opacity: 0.92;
+        }
         .pharaoh-cta::before,
         .pharaoh-cta::after {
             content: "𓏞";
@@ -480,12 +490,12 @@
             top: 50%;
             transform: translateY(-50%);
             font-family: var(--font-hiero);
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             color: var(--gold);
             opacity: 0.85;
         }
-        .pharaoh-cta::before { left: 14px; }
-        .pharaoh-cta::after { right: 14px; }
+        .pharaoh-cta::before { left: 13px; }
+        .pharaoh-cta::after { right: 13px; }
         .pharaoh-cta-primary {
             background: linear-gradient(155deg, #d8681c, #a9470b);
             color: #fff6e5;
@@ -828,7 +838,7 @@
                 <ul>
                     <li><a href="#home" data-page="home" class="nav-link active" onclick="navigateTo('home'); return false;"><span>01</span>Home</a></li>
                     <li><a href="#story" data-page="story" class="nav-link" onclick="navigateTo('story'); return false;"><span>02</span>Abdallah</a></li>
-                    <li><a href="#portfolio" data-page="portfolio" class="nav-link" onclick="navigateTo('portfolio'); return false;"><span>03</span>Works</a></li>
+                    <li><a href="#portfolio" data-page="portfolio" class="nav-link" onclick="navigateTo('portfolio'); return false;"><span>03</span>Portfolio</a></li>
                     <li><a href="#contact" data-page="contact" class="nav-link" onclick="navigateTo('contact'); return false;"><span>04</span>Contact</a></li>
                 </ul>
             </nav>
@@ -874,10 +884,11 @@
                         </div>
                         <div class="hero-cta-row">
                             <a href="#portfolio" class="pharaoh-cta pharaoh-cta-primary" onclick="navigateTo('portfolio'); return false;">
-                                Works
+                                <span>Portfolio</span>
+                                <span class="pharaoh-cta-sub">(91)</span>
                             </a>
                             <a href="#story" class="pharaoh-cta" onclick="navigateTo('story'); return false;">
-                                See Abdallah
+                                <span>See Abdallah</span>
                             </a>
                         </div>
                     </div>
@@ -971,12 +982,12 @@
             </div>
         </section>
 
-        <!-- 03: Works -->
+        <!-- 03: Portfolio -->
         <section id="portfolio" class="page-section">
             <div class="section-head">
                 <div>
                     <div class="mono" style="font-size:0.88rem; color:var(--ink-muted); display:inline-flex; align-items:center; gap:0.45rem;">
-                        03 // WORKS &middot; <span class="eg-flag-wrap"></span>
+                        03 // PORTFOLIO &middot; <span class="eg-flag-wrap"></span>
                     </div>
                     <h2 style="margin:0; font-size:2.35rem;">Renders &amp; Videos</h2>
                 </div>
@@ -1024,7 +1035,7 @@
                 <div class="contact-links">
                     <a href="mailto:youfindabdallah@gmail.com" class="btn btn-primary">youfindabdallah@gmail.com</a>
                     <a href="tel:+201125456507" class="btn">+201125456507</a>
-                    <a href="#portfolio" class="btn" onclick="navigateTo('portfolio'); return false;">Back to Works</a>
+                    <a href="#portfolio" class="btn" onclick="navigateTo('portfolio'); return false;">Back to Portfolio</a>
                 </div>
             </div>
         </section>
