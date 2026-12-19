@@ -286,17 +286,6 @@
             user-select: none;
             animation: waveFloat 3.2s ease-in-out infinite;
         }
-        .prop-cluster {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            padding: 0.9rem 1rem;
-            margin: 1rem 0 0.85rem;
-            border: 2px solid var(--ink);
-            background: rgba(225, 214, 194, 0.7);
-        }
 
         .eg-flag-wrap { display: inline-flex; vertical-align: middle; }
         .eg-flag {
@@ -563,7 +552,7 @@
             border-bottom: 1px dashed rgba(23, 22, 20, 0.38);
         }
         .slate-row:last-child { border-bottom: 0; }
-        .slate-row strong { font-size: 1.24rem; }
+        .slate-row strong { font-size: 1.24rem; text-align: right; }
 
         .hero-pyramids-free {
             margin-top: 1.15rem;
@@ -844,15 +833,13 @@
 
             <div class="nav-actions">
                 <button type="button" id="props-toggle-btn" class="btn" onclick="toggleProps()">Props: ON</button>
-                <button type="button" id="sound-toggle-btn" class="btn" onclick="toggleSound()">Audio: ON</button>
+                <button type="button" id="sound-toggle-btn" class="btn" onclick="toggleSound()">Audio: OFF</button>
                 <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact'); return false;">Hire Me</a>
             </div>
         </div>
     </header>
 
     <main>
-        <div class="prop-cluster" id="prop-cluster" aria-label="Egyptian Props"></div>
-
         <div class="hiero-line" id="home-hiero-line" aria-hidden="true">
             <span class="hiero">𓇯 𓂀 𓋹 𓆣 𓏏 𓊽 𓇯</span>
         </div>
@@ -904,7 +891,7 @@
                             </div>
                             <div class="slate-row"><span>3D RENDERS</span><strong><span class="pencil-ring">75</span></strong></div>
                             <div class="slate-row"><span>VIDEOS</span><strong><span class="pencil-ring">16</span></strong></div>
-                            <div class="slate-row"><span>MAAT</span><strong>MUSLIM</strong></div>
+                            <div class="slate-row"><span>HOBBIES</span><strong>SOCCER &amp; EGYPTIAN SHAWARMA</strong></div>
                             <div class="slate-row"><span>AGE</span><strong>18</strong></div>
                             <div class="slate-row"><span>BORN</span><strong>2008-03-01</strong></div>
                         </aside>
@@ -1175,7 +1162,7 @@
         };
 
         let audioCtx = null;
-        let soundEnabled = true;
+        let soundEnabled = false;
         let propsEnabled = true;
         let wireframePass = false;
         let toastTimer = null;
@@ -1215,19 +1202,8 @@
             }
         }
 
-        function buildPropContainerHtml() {
-            return GLYPH_LIST.map((item, idx) => `
-                <button type="button" class="pharaoh-prop" style="animation-delay:${(idx * 0.28).toFixed(2)}s;" onclick="shakeProp(this, '${item.toast}')">
-                    <span class="hiero" style="font-size:1.05rem;">${item.glyph}</span>
-                    <span>${item.label}</span>
-                </button>
-            `).join('');
-        }
-
         function renderPropClusters() {
-            const c1 = document.getElementById('prop-cluster');
             const footerProps = document.getElementById('footer-props');
-            if (c1) c1.innerHTML = buildPropContainerHtml();
             if (footerProps) {
                 footerProps.innerHTML = GLYPH_LIST.slice(0, 4).map(item => `
                     <button type="button" class="pharaoh-prop" onclick="shakeProp(this, '${item.toast}')">
@@ -1245,7 +1221,7 @@
                 <span class="press-group">
                     <span>EGYPANTAOIN NEWS</span>
                     <span class="hiero">𓂀 𓇯 𓋹</span>
-                    <span>MAAT &middot; MUSLIM</span>
+                    <span>SOCCER &middot; SHAWARMA</span>
                     <span class="hiero">𓆣 𓊽</span>
                     <span>75 RENDERS &middot; 16 CUTS</span>
                 </span>
@@ -1377,10 +1353,8 @@
                 a.classList.toggle('active', a.dataset.page === pageId);
             });
 
-            const propCluster = document.getElementById('prop-cluster');
             const hieroLine = document.getElementById('home-hiero-line');
             const isHome = pageId === 'home';
-            if (propCluster) propCluster.classList.toggle('hidden', !isHome);
             if (hieroLine) hieroLine.classList.toggle('hidden', !isHome);
 
             if (pageId === 'story') retryStoryImages();
