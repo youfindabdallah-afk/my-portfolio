@@ -68,7 +68,8 @@
         body.props-off .tape-strip,
         body.props-off .frieze-band,
         body.props-off .hiero-line,
-        body.props-off .hero-pyramids-free { display: none; }
+        body.props-off .hero-pyramids-free,
+        body.props-off .pyramid-actions { display: none; }
 
         .mono { font-family: var(--font-slate); }
         .hiero { font-family: var(--font-hiero); letter-spacing: 0.12em; color: var(--gold); }
@@ -162,7 +163,6 @@
             background: rgba(203, 184, 141, 0.25);
         }
 
-        /* Single large page-specific frieze band with tight bottom spacing */
         .frieze-band {
             height: 60px;
             border-top: 2px solid var(--ink);
@@ -382,7 +382,7 @@
         }
         .hero-grid {
             display: grid;
-            grid-template-columns: 1.08fr 0.92fr;
+            grid-template-columns: 1.05fr 0.95fr;
             gap: 2.2rem;
             align-items: start;
             margin-top: 1.1rem;
@@ -439,14 +439,12 @@
             gap: 0.85rem;
         }
 
-        /* Expanded Papyrus Press Dossier */
         .slate-title {
             font-family: var(--font-slate);
             font-size: 0.92rem;
             font-weight: 700;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--ink);
             padding: 0.45rem 0.7rem;
             border: 2px solid var(--ink);
             border-bottom: 0;
@@ -494,16 +492,28 @@
         .slate-row:last-child { border-bottom: 0; }
         .slate-row strong { font-size: 1.24rem; }
 
-        /* Larger realistic pyramids with subtle tremor */
+        /* Larger pyramids + buttons underneath */
         .hero-pyramids-free {
             margin-top: 1.15rem;
             padding: 0.2rem 0 0;
+        }
+        .hero-pyramids-free svg {
+            width: 100%;
+            height: 215px;
+            display: block;
+            overflow: visible;
             pointer-events: none;
         }
-        .hero-pyramids-free svg { width: 100%; height: 175px; display: block; overflow: visible; }
         .pyr-tremor { animation: pyramidTremor 3.8s ease-in-out infinite; transform-origin: center bottom; }
+        .pyramid-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-top: 0.65rem;
+        }
 
-        /* Abdallah Section: 2 cards only */
+        /* Abdallah Section: 2 cards only, clean footer without file path */
         .real-photos-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -528,7 +538,7 @@
             justify-content: space-between;
             gap: 0.75rem;
             font-family: var(--font-slate);
-            font-size: 0.9rem;
+            font-size: 1.02rem;
         }
 
         /* Portfolio */
@@ -730,7 +740,6 @@
     </style>
 </head>
 <body>
-    <!-- Eye of Horus Custom Mouse Cursor -->
     <div id="horus-cursor" aria-hidden="true">
         <svg viewBox="0 0 64 46" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M5,23 Q32,3 59,23 Q32,43 5,23 Z" fill="#efe9dc" stroke="#171614" stroke-width="3"/>
@@ -779,7 +788,6 @@
     </header>
 
     <main>
-        <!-- Interactive prop cluster on Home only -->
         <div class="prop-cluster" id="prop-cluster" aria-label="Egyptian Props"></div>
 
         <div class="hiero-line" id="home-hiero-line" aria-hidden="true">
@@ -837,8 +845,8 @@
                             <div class="slate-row"><span>BORN</span><strong>2008-03-01</strong></div>
                         </aside>
 
-                        <div class="hero-pyramids-free" aria-hidden="true">
-                            <svg class="pyr-tremor" viewBox="0 0 440 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <div class="hero-pyramids-free">
+                            <svg class="pyr-tremor" viewBox="0 0 480 215" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="pyrLit" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#e5d3a8"/>
@@ -849,24 +857,39 @@
                                         <stop offset="100%" stop-color="#6e552c"/>
                                     </linearGradient>
                                 </defs>
-                                <path d="M0,152 Q110,145 220,152 T440,152 L440,175 L0,175 Z" fill="#dfd2b6"/>
-                                <line x1="0" y1="152" x2="440" y2="152" stroke="#171614" stroke-width="2"/>
+                                <path d="M0,188 Q120,180 240,188 T480,188 L480,215 L0,215 Z" fill="#dfd2b6"/>
+                                <line x1="0" y1="188" x2="480" y2="188" stroke="#171614" stroke-width="2.2"/>
 
-                                <polygon points="96,42 18,152 104,152" fill="url(#pyrLit)" stroke="#171614" stroke-width="1.8"/>
-                                <polygon points="96,42 104,152 174,152" fill="url(#pyrShade)" stroke="#171614" stroke-width="1.8"/>
-                                <line x1="42" y1="118" x2="150" y2="118" stroke="rgba(23,22,20,0.22)" stroke-width="1"/>
-                                <line x1="62" y1="90" x2="130" y2="90" stroke="rgba(23,22,20,0.22)" stroke-width="1"/>
+                                <polygon points="104,48 14,188 112,188" fill="url(#pyrLit)" stroke="#171614" stroke-width="2"/>
+                                <polygon points="104,48 112,188 192,188" fill="url(#pyrShade)" stroke="#171614" stroke-width="2"/>
+                                <line x1="42" y1="145" x2="164" y2="145" stroke="rgba(23,22,20,0.22)" stroke-width="1.1"/>
+                                <line x1="66" y1="108" x2="142" y2="108" stroke="rgba(23,22,20,0.22)" stroke-width="1.1"/>
 
-                                <polygon points="224,14 114,152 238,152" fill="url(#pyrLit)" stroke="#171614" stroke-width="2"/>
-                                <polygon points="224,14 238,152 334,152" fill="url(#pyrShade)" stroke="#171614" stroke-width="2"/>
-                                <line x1="146" y1="112" x2="302" y2="112" stroke="rgba(23,22,20,0.24)" stroke-width="1"/>
-                                <line x1="172" y1="80" x2="276" y2="80" stroke="rgba(23,22,20,0.24)" stroke-width="1"/>
-                                <line x1="196" y1="50" x2="252" y2="50" stroke="rgba(23,22,20,0.24)" stroke-width="1"/>
+                                <polygon points="244,12 118,188 260,188" fill="url(#pyrLit)" stroke="#171614" stroke-width="2.2"/>
+                                <polygon points="244,12 260,188 368,188" fill="url(#pyrShade)" stroke="#171614" stroke-width="2.2"/>
+                                <line x1="154" y1="138" x2="332" y2="138" stroke="rgba(23,22,20,0.24)" stroke-width="1.1"/>
+                                <line x1="184" y1="98" x2="304" y2="98" stroke="rgba(23,22,20,0.24)" stroke-width="1.1"/>
+                                <line x1="212" y1="58" x2="276" y2="58" stroke="rgba(23,22,20,0.24)" stroke-width="1.1"/>
 
-                                <polygon points="366,68 308,152 372,152" fill="url(#pyrLit)" stroke="#171614" stroke-width="1.8"/>
-                                <polygon points="366,68 372,152 424,152" fill="url(#pyrShade)" stroke="#171614" stroke-width="1.8"/>
-                                <line x1="326" y1="126" x2="406" y2="126" stroke="rgba(23,22,20,0.22)" stroke-width="1"/>
+                                <polygon points="402,76 334,188 410,188" fill="url(#pyrLit)" stroke="#171614" stroke-width="2"/>
+                                <polygon points="402,76 410,188 468,188" fill="url(#pyrShade)" stroke="#171614" stroke-width="2"/>
+                                <line x1="354" y1="156" x2="448" y2="156" stroke="rgba(23,22,20,0.22)" stroke-width="1.1"/>
                             </svg>
+
+                            <div class="pyramid-actions" aria-label="Pyramid Controls">
+                                <button type="button" class="pharaoh-prop" style="animation-delay:0s;" onclick="shakeProp(this, 'GIZA // MAAT')">
+                                    <span class="hiero">𓇯</span>
+                                    <span>(PYRAMIDS)</span>
+                                </button>
+                                <button type="button" class="pharaoh-prop" style="animation-delay:0.3s;" onclick="shakeProp(this, 'EYE OF HORUS')">
+                                    <span class="hiero">𓂀</span>
+                                    <span>(HORUS)</span>
+                                </button>
+                                <button type="button" class="pharaoh-prop" style="animation-delay:0.6s;" onclick="shakeProp(this, 'ANKH')">
+                                    <span class="hiero">𓋹</span>
+                                    <span>(ANKH)</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -893,9 +916,7 @@
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/1.jpg" alt="Young Abdallah" onerror="handleStoryImgFallback(this, 1)"></div>
                     <div class="photo-footer-row">
-                        <div>
-                            <strong>Young Abdallah</strong> &middot; story/1.jpg
-                        </div>
+                        <strong>Young Abdallah</strong>
                         <span class="eg-flag-wrap"></span>
                     </div>
                 </div>
@@ -904,9 +925,7 @@
                     <div class="tape-strip"></div>
                     <div class="aspect-box crop-frame"><img src="story/2.jpg" alt="Abdallah Now" onerror="handleStoryImgFallback(this, 2)"></div>
                     <div class="photo-footer-row">
-                        <div>
-                            <strong>Abdallah Now</strong> &middot; story/2.jpg
-                        </div>
+                        <strong>Abdallah Now</strong>
                         <span class="us-flag-wrap"></span>
                     </div>
                 </div>
@@ -971,7 +990,6 @@
             </div>
         </section>
 
-        <!-- Single large page-specific frieze band -->
         <div class="frieze-band" aria-hidden="true"><div class="frieze-track" id="frieze-track"></div></div>
     </main>
 
@@ -1061,7 +1079,6 @@
             { id: 'boat', glyph: '𓊽', label: '(SUN BOAT)', toast: 'RA BARQUE' }
         ];
 
-        /* Distinct frieze artwork per page */
         const PAGE_FRIEZE_TILES = {
             home: `<svg viewBox="0 0 620 56" xmlns="http://www.w3.org/2000/svg">
                 <polygon points="48,10 86,48 10,48" fill="#cbb88d" stroke="#c95b14" stroke-width="2.4"/>
@@ -1465,7 +1482,7 @@
             img.src = `story/${slot}.jpg`;
             img.classList.remove('hidden');
             document.getElementById('modal-title').textContent = `PHOTO_${pad2(slot)}`;
-            document.getElementById('modal-subtitle').textContent = `story/${slot}.jpg`;
+            document.getElementById('modal-subtitle').textContent = slot === 1 ? 'Young Abdallah' : 'Abdallah Now';
             document.getElementById('modal-slate-note').innerHTML = slot === 1
                 ? `Abdallah &middot; <span class="eg-flag-wrap"></span>`
                 : `Abdallah &middot; <span class="us-flag-wrap"></span>`;
